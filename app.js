@@ -24,7 +24,7 @@
   function saveLocal() { try { localStorage.setItem(LS_KEY, JSON.stringify(state)); } catch (e) { /* bỏ qua */ } }
 
   let state = load();
-  const ui = { open: {}, play: {}, menu: false, tab: 'today', rphase: 1, kphase: 1, rkind: 'all', rphasef: 0, confirmReset: false };
+  const ui = { open: {}, play: {}, start: {}, menu: false, tab: 'today', rphase: 1, kphase: 1, rkind: 'all', rphasef: 0, confirmReset: false };
 
   const isDone = (id) => !!state.done[id];
   const phaseOf = (w) => R.phases.find((p) => w >= p.weeks[0] && w <= p.weeks[1]);
@@ -91,8 +91,8 @@
     if (okList(l)) return 'l:' + l;
     return null;
   }
-  function embedUrl(spec, autoplay) {
-    const kind = spec.slice(0, 1), id = spec.slice(2), ap = autoplay ? '&autoplay=1' : '';
+  function embedUrl(spec, autoplay, start) {
+    const kind = spec.slice(0, 1), id = spec.slice(2), ap = (autoplay ? '&autoplay=1' : '') + (start > 0 && kind === 'v' ? '&start=' + Math.floor(start) : '');
     return kind === 'l' ? 'https://www.youtube-nocookie.com/embed/videoseries?list=' + encodeURIComponent(id) + '&rel=0' + ap
       : 'https://www.youtube-nocookie.com/embed/' + encodeURIComponent(id) + '?rel=0' + ap;
   }
@@ -100,8 +100,8 @@
     const r = RES.find((x) => x.kind === 'video' && x.p.indexOf(phaseId) >= 0 && parseYT(x.u));
     return r ? { spec: parseYT(r.u), title: r.t } : null;
   }
-  function iframeHtml(spec, title) {
-    return '<iframe src="' + esc(embedUrl(spec, true)) + '" title="' + esc(title) + '" loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>';
+  function iframeHtml(spec, title, start) {
+    return '<iframe src="' + esc(embedUrl(spec, true, start)) + '" title="' + esc(title) + '" loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>';
   }
   function posterHtml(n, spec, title) {
     const thumb = spec[0] === 'v' ? ' style="background-image:url(https://i.ytimg.com/vi/' + esc(spec.slice(2)) + '/hqdefault.jpg)"' : '';
@@ -109,11 +109,13 @@
       '<span class="play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></span><span class="vid-cap">' + esc(title) + '</span></button>';
   }
   function videoSection(n, phId) {
-    const custom = state.vid[n], def = defaultVideo(phId);
-    const spec = custom || (def && def.spec), title = custom ? 'Video của tuần ' + n : (def ? def.title : '');
+    const custom = state.vid[n], def = defaultVideo(phId), vc = !custom && window.VIDEO_CHAPTERS && window.VIDEO_CHAPTERS[n];
+    const spec = custom || (vc ? vc.spec : def && def.spec), title = custom ? 'Video của tuần ' + n : (vc ? vc.title : def ? def.title : '');
+    const first = vc ? vc.chapters[0].s : 0;
     let h = '<div class="d-sec vid-sec"><h3>Video</h3>';
     if (spec) {
-      h += '<div class="vid" data-vw="' + n + '" data-spec="' + esc(spec) + '" data-title="' + esc(title) + '">' + (ui.play[n] ? iframeHtml(spec, title) : posterHtml(n, spec, title)) + '</div>' +
+      h += '<div class="vid" data-vw="' + n + '" data-spec="' + esc(spec) + '" data-title="' + esc(title) + '" data-start="' + (ui.start[n] != null ? ui.start[n] : first) + '">' + (ui.play[n] ? iframeHtml(spec, title, ui.start[n] != null ? ui.start[n] : first) : posterHtml(n, spec, title)) + '</div>' +
+        (vc ? '<div class="chap" role="group" aria-label="Mốc trong video">' + vc.chapters.map((c) => '<button data-act="seek" data-w="' + n + '" data-s="' + c.s + '" data-key="seek-' + n + '-' + c.s + '">' + esc(c.t) + ' <small class="num">' + fmtTime(c.s) + '</small></button>').join('') + '</div>' : '') +
         '<p class="sub">' + (custom ? 'Video bạn đã thêm cho tuần này.' : 'Playlist gợi ý cho giai đoạn này. Hãy chọn bài hợp với tuần ' + n + ', hoặc dán link riêng bên dưới.') + '</p>';
     } else h += '<p class="sub">Giai đoạn này chưa có playlist gợi ý. Dán link YouTube bạn muốn học theo.</p>';
     h += '<div class="vid-add"><input type="url" id="vurl-' + n + '" data-key="vurl-' + n + '" placeholder="Dán link YouTube" aria-label="Link YouTube cho tuần ' + n + '">' +
@@ -121,6 +123,10 @@
       (custom ? '<button class="btn ghost sm" data-act="remove-video" data-w="' + n + '" data-key="rv-' + n + '">Xóa</button>' : '') + '</div>' +
       '<p class="sub" id="vmsg-' + n + '" role="status"></p></div>';
     return h;
+  }
+  function fmtTime(sec) {
+    const h = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60), s = sec % 60, p = (x) => (x < 10 ? '0' : '') + x;
+    return h ? h + ':' + p(m) + ':' + p(s) : m + ':' + p(s);
   }
   function stopVideo(n) {
     delete ui.play[n];
@@ -209,7 +215,7 @@
       cells += '<button class="cell' + (on ? ' on' : '') + (n === nw ? ' next' : '') + '" style="--ph:' + phaseVar(p.id) + '" data-act="goto-week" data-w="' + n + '" data-key="cell-' + n +
         '" aria-label="Tuần ' + n + ', ' + esc(wk.t) + ', ' + (on ? 'đã xong' : 'chưa xong') + '" title="Tuần ' + n + '"></button>';
     }
-    html += '<section class="card weeks"><h2>52 tuần</h2><p class="sub">Chạm vào một ô để mở tuần đó. Ô có viền xanh là tuần tiếp theo.</p>' +
+    html += '<section class="card weeks"><h2>52 tuần</h2><p class="sub">Mỗi ô là một tuần, màu theo giai đoạn ở chú thích bên dưới. Ô tô đặc là đã xong, ô có viền đậm là tuần tiếp theo. Chạm vào ô để mở tuần đó.</p>' +
       '<div class="strip">' + cells + '</div><div class="legend">' + kinds + '</div></section>';
 
     html += '<section class="stats">' +
@@ -494,14 +500,8 @@
     });
   }
   function toggleWeek(w) {
-    const was = !!ui.open[w];
-    ui.open = {};
-    if (!was) ui.open[w] = true;
+    ui.open[w] = !ui.open[w];
     syncOpen();
-    if (!was) {
-      const c = document.getElementById('w' + w);
-      if (c) setTimeout(() => { const y = c.getBoundingClientRect().top; if (y < 8 || y > window.innerHeight * 0.5) c.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 120);
-    }
   }
   function saveVideo(w) {
     const input = document.getElementById('vurl-' + w), msg = document.getElementById('vmsg-' + w);
@@ -534,7 +534,7 @@
     if (act === 'done-next') { const nw = nextWeek(); if (nw) setDone('w' + nw, true); }
     else if (act === 'goto-week') {
       const w = +t.dataset.w;
-      ui.open = {}; ui.open[w] = true;
+      ui.open[w] = true;
       ui.rphase = phaseOf(w).id;
       setTab('roadmap');
       const el = document.getElementById('w' + w);
@@ -562,7 +562,11 @@
     else if (act === 'toggle-menu') { ui.menu = !ui.menu; renderAcct(); }
     else if (act === 'play-video') {
       const w = +t.dataset.w, box = document.querySelector('.vid[data-vw="' + w + '"]');
-      if (box) { ui.play[w] = true; box.innerHTML = iframeHtml(box.dataset.spec, box.dataset.title); }
+      if (box) { ui.play[w] = true; box.innerHTML = iframeHtml(box.dataset.spec, box.dataset.title, +box.dataset.start || 0); }
+    }
+    else if (act === 'seek') {
+      const w = +t.dataset.w, st = +t.dataset.s, box = document.querySelector('.vid[data-vw="' + w + '"]');
+      if (box) { ui.play[w] = true; ui.start[w] = st; box.dataset.start = st; box.innerHTML = iframeHtml(box.dataset.spec, box.dataset.title, st); }
     }
     else if (act === 'save-video') saveVideo(+t.dataset.w);
     else if (act === 'remove-video') { delete state.vid[+t.dataset.w]; delete ui.play[+t.dataset.w]; persist(); render(); }
