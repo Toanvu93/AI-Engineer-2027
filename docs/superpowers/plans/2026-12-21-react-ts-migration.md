@@ -19,7 +19,8 @@
 - Spec video: `v:<11 ký tự>` hoặc `l:<list id>`. Nhúng bằng `youtube-nocookie.com`.
 - Chữ trên giao diện giữ nguyên tiếng Việt như bản hiện tại. Không thêm thư viện runtime ngoài `react`, `react-dom`, `@supabase/supabase-js`.
 - Làm trên nhánh `react-migration`. Không đụng `main` cho tới Task 9.
-- Mỗi task kết thúc bằng `npm test` xanh, `npx tsc --noEmit` sạch và một commit.
+- Mỗi task kết thúc bằng `npm test` xanh, `npm run typecheck` sạch, `npm run lint` sạch, `npm run format:check` sạch và một commit.
+- TypeScript ghim `~6.0` vì `typescript-eslint` chưa hỗ trợ TypeScript 7. Prettier: dấu nháy kép, có dấu chấm phẩy, `printWidth` 100. `src/styles.css` không qua Prettier (giữ nguyên bản để đối chiếu với `styles.css` gốc).
 
 ## Trọng tâm review
 
