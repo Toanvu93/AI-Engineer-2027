@@ -19,3 +19,7 @@ if (typeof HTMLDialogElement.prototype.showModal !== "function") {
     this.dispatchEvent(new Event("close"));
   };
 }
+
+// jsdom không cài đặt cuộn trang: bổ sung hàm rỗng để test không in cảnh báo.
+window.scrollTo = () => undefined;
+Element.prototype.scrollIntoView = () => undefined;

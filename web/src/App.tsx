@@ -1,19 +1,23 @@
+import { Header } from "./components/Header";
+import { Sidebar } from "./components/Sidebar";
+import { useCollapsed } from "./hooks/useCollapsed";
+import { useHashTab } from "./hooks/useHashTab";
+
 function App() {
+  const [tab, setTab] = useHashTab();
+  const [collapsed, toggle] = useCollapsed();
   return (
-    <div className="app">
-      <header className="top">
-        <div className="brand">
-          <small>AI Engineer · Data Engineering</small>
-          Lộ trình 52 tuần
-        </div>
-      </header>
-      <main>
-        <section className="card">
-          <h2>React + TypeScript đã chạy</h2>
-          <p className="sub">Task 0: khung dự án. Các view sẽ được viết ở các task sau.</p>
-        </section>
-      </main>
-    </div>
+    <>
+      <div className="app">
+        <Header status="local" account={null} />
+        <main id="view" className={`v-${tab}`}>
+          <section className="card">
+            <h2>Tab: {tab}</h2>
+          </section>
+        </main>
+      </div>
+      <Sidebar tab={tab} onTab={setTab} collapsed={collapsed} onToggle={toggle} account={null} />
+    </>
   );
 }
 
