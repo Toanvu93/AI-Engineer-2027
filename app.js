@@ -8,6 +8,7 @@
   const KINDS = [['all', 'Tất cả'], ['repo', 'Repo'], ['course', 'Khóa học'], ['video', 'Video'], ['doc', 'Tài liệu'], ['book', 'Sách']];
   const KIND_LABEL = { repo: 'Repo', course: 'Khóa học', video: 'Video', doc: 'Tài liệu', book: 'Sách' };
 
+  const DET = window.WEEKDETAIL || {};
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const $ = (s) => document.querySelector(s);
 
@@ -23,7 +24,7 @@
   function saveLocal() { try { localStorage.setItem(LS_KEY, JSON.stringify(state)); } catch (e) { /* bỏ qua */ } }
 
   let state = load();
-  const ui = { tab: 'today', rphase: 1, kphase: 1, rkind: 'all', rphasef: 0, confirmReset: false };
+  const ui = { open: {}, tab: 'today', rphase: 1, kphase: 1, rkind: 'all', rphasef: 0, confirmReset: false };
 
   const isDone = (id) => !!state.done[id];
   const phaseOf = (w) => R.phases.find((p) => w >= p.weeks[0] && w <= p.weeks[1]);
@@ -73,6 +74,33 @@
       '<span class="box"></span></label><div class="row-body">' + inner + '</div></div>';
   }
 
+  function miniCheck(id, ph, title, q) {
+    const on = isDone(id);
+    return '<div class="mini' + (on ? ' done' : '') + '" style="--ph:' + phaseVar(ph) + '"><label class="chk"><input type="checkbox" data-id="' + id + '" data-key="' + id + '"' + (on ? ' checked' : '') +
+      ' aria-label="Đã nắm: ' + esc(title) + '"><span class="box"></span></label><div><div class="row-t">' + esc(title) + '</div>' +
+      (q ? '<div class="row-q"><b>Tự kiểm tra:</b> ' + esc(q) + '</div>' : '') + '</div></div>';
+  }
+  function weekDetail(n, ph) {
+    const d = DET[n], open = !!ui.open[n];
+    if (!d) return '';
+    const btn = '<button class="link" data-act="toggle-week" data-w="' + n + '" data-key="tw-' + n + '" aria-expanded="' + open + '">' + (open ? 'Thu gọn' : 'Xem chi tiết và hướng dẫn') + '</button>';
+    if (!open) return btn;
+    let h = '<div class="detail">';
+    if (d.goal) h += '<div class="d-sec"><h3>Mục tiêu</h3><p>' + fmt(d.goal) + '</p></div>';
+    if (d.learn && d.learn.length) {
+      h += '<div class="d-sec"><h3>Kiến thức cần nắm</h3>' + d.learn.map((x) => '<div class="learn"><b>' + esc(x.t) + '</b><p>' + fmt(x.b) + '</p></div>').join('');
+      const refs = (d.refs || []).map((id) => {
+        const m = /^k(\d+)-(\d+)$/.exec(id), tp = m && K[m[1]] && K[m[1]].topics[+m[2]];
+        return tp ? miniCheck(id, ph, tp.n, tp.q) : '';
+      }).join('');
+      if (refs) h += '<div class="d-sub">Tick khi bạn trả lời được câu tự kiểm tra:</div>' + refs;
+      h += '</div>';
+    }
+    if (d.steps && d.steps.length) h += '<div class="d-sec"><h3>Các bước thực hiện</h3><ol class="steps">' + d.steps.map((x) => '<li>' + fmt(x) + '</li>').join('') + '</ol></div>';
+    if (d.out) h += '<div class="d-sec"><h3>Kết quả cần có</h3><p>' + fmt(d.out) + '</p></div>';
+    return h + '</div>' + btn;
+  }
+
   function viewToday() {
     const nw = nextWeek();
     const wd = weeksDone();
@@ -88,14 +116,21 @@
         else if (info.diff < 0) sched = 'Theo lịch đang là tuần <b>' + info.cur + '</b> · <b>trước lịch ' + (-info.diff) + ' tuần</b>';
         else sched = 'Theo lịch đang là tuần <b>' + info.cur + '</b> · <b>đúng lịch</b>';
       }
-      html += '<section class="card hero" style="--ph:' + phaseVar(ph.id) + '">' +
+      const pct = Math.round(wd / TOTAL * 100), C = 2 * Math.PI * 34;
+      const ring = '<div class="ring" role="img" aria-label="Hoàn thành ' + pct + ' phần trăm"><svg viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="34" class="rt"/>' +
+        '<circle cx="40" cy="40" r="34" class="rp" stroke-dasharray="' + (C * pct / 100).toFixed(1) + ' ' + C.toFixed(1) + '"/></svg><b class="num">' + pct + '<small>%</small></b></div>';
+      const dd = DET[nw];
+      const prev = dd && dd.steps ? '<div class="d-sec now"><h3>Việc cần làm tuần này</h3><ol class="steps">' + dd.steps.slice(0, 4).map((x) => '<li>' + fmt(x) + '</li>').join('') + '</ol>' +
+        (dd.steps.length > 4 ? '<p class="sub">và ' + (dd.steps.length - 4) + ' bước nữa trong phần hướng dẫn.</p>' : '') + '</div>' : '';
+      html += '<section class="card hero" style="--ph:' + phaseVar(ph.id) + '">' + ring +
         '<div class="eyebrow">Tuần tiếp theo</div>' +
         '<div class="big num">Tuần ' + nw + '<span>/ ' + TOTAL + '</span></div>' +
         '<div style="display:flex;gap:8px;flex-wrap:wrap"><span class="tag"><i></i>Giai đoạn ' + ph.id + ' · ' + esc(ph.name) + '</span>' +
         (wk.opt ? '<span class="tag opt">Tùy chọn</span>' : '') + '<span class="tag opt">khoảng 2 giờ</span></div>' +
-        '<h2>' + esc(wk.t) + '</h2><p>' + esc(wk.d) + '</p>' +
+        '<h2>' + esc(wk.t) + '</h2><p>' + esc(wk.d) + '</p>' + prev +
         (sched ? '<div class="status"><span>' + sched + '</span></div>' : '') +
-        '<button class="btn" data-act="done-next" data-key="done-next">Đánh dấu xong tuần này</button>' +
+        '<div class="row-actions" style="margin-top:4px"><button class="btn" data-act="done-next" data-key="done-next">Đánh dấu xong tuần này</button>' +
+        (DET[nw] ? '<button class="btn ghost" data-act="goto-week" data-w="' + nw + '" data-key="guide-next">Xem hướng dẫn</button>' : '') + '</div>' +
         '</section>';
     } else {
       html += '<section class="card hero" style="--ph:var(--p5)"><div class="eyebrow">Hoàn thành</div>' +
@@ -124,8 +159,6 @@
         '<div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="' + t + '" aria-valuenow="' + c + '"><div style="width:' + Math.round(c / t * 100) + '%"></div></div></div>';
     }).join('');
     html += '<section class="card phases"><h2>Tiến độ theo giai đoạn</h2><div class="bars">' + bars + '</div></section>';
-
-    html += syncCard();
 
     html += '<section class="card sched"><h2>Lịch học</h2><p class="sub">Ngày bắt đầu dùng để so tiến độ của bạn với lịch 52 tuần. Lỡ tuần thì bỏ mục tùy chọn và đi tiếp, không học bù.</p>' +
       '<div class="field"><label for="start-date">Ngày bắt đầu tuần 1</label><input type="date" id="start-date" data-key="start" value="' + esc(state.start || '') + '"></div>' +
@@ -158,7 +191,7 @@
       const wk = R.weeks[n - 1];
       html += checkRow('w' + n, p.id,
         '<div class="row-top"><span class="wk">TUẦN ' + n + '</span>' + (wk.opt ? '<span class="tag opt">Tùy chọn</span>' : '') + '</div>' +
-        '<div class="row-t">' + esc(wk.t) + '</div><div class="row-d">' + esc(wk.d) + '</div>');
+        '<div class="row-t">' + esc(wk.t) + '</div><div class="row-d">' + esc(wk.d) + '</div>' + weekDetail(n, p.id), ui.open[n] ? 'open' : '');
     }
     html += '</div><div class="section-t">Xong giai đoạn khi</div><div class="list">';
     p.criteria.forEach((cr, i) => {
@@ -248,7 +281,7 @@
   const SB_KEY = 'sb_publishable_kHehiKirQuOxLifs98GOsg_8EY9QC3k'; // khóa công khai; dữ liệu được bảo vệ bằng RLS
   const TABLE = 'roadmap_progress';
   let sb = null, uid = null, ready = false, pushTimer = 0, pulling = false;
-  const auth = { email: '', msg: '', sent: false };
+  const auth = { email: '', name: '' };
   const SYNC_TEXT = { local: 'Lưu trên thiết bị này', login: 'Chưa đăng nhập', cloud: 'Đã đồng bộ', saving: 'Đang lưu…', error: 'Chưa đồng bộ được' };
   function setSync(mode) {
     const el = $('#sync');
@@ -293,50 +326,73 @@
     const nextId = session && session.user ? session.user.id : null;
     if (nextId === uid) return;
     uid = nextId; ready = false;
-    auth.email = session && session.user ? (session.user.email || '') : '';
-    auth.sent = false; auth.msg = '';
+    const u = session && session.user;
+    auth.email = u ? (u.email || '') : auth.email;
+    const md = (u && u.user_metadata) || {};
+    auth.name = u ? (md.full_name || md.name || md.user_name || '') : '';
+    if (uid) closeLogin();
     if (uid) { setSync('saving'); pull(); } else setSync('login');
+    renderAcct();
     render();
   }
   function initCloud() {
     if (!window.supabase || !window.supabase.createClient) return; // không tải được thư viện: vẫn chạy cục bộ
     sb = window.supabase.createClient(SB_URL, SB_KEY, { auth: { persistSession: true, detectSessionInUrl: true, flowType: 'pkce' } });
     setSync('login');
+    renderAcct();
     sb.auth.onAuthStateChange((_ev, session) => { setTimeout(() => onSession(session), 0); });
     document.addEventListener('visibilitychange', () => { if (!document.hidden) pull(); });
   }
   const redirectUrl = () => location.origin + location.pathname;
   async function sendLink() {
-    const input = $('#auth-email');
+    const input = $('#auth-email'), msg = $('#login-msg');
     const email = input ? input.value.trim() : '';
     auth.email = email;
-    if (!/^\S+@\S+\.\S+$/.test(email)) { auth.msg = 'Email chưa hợp lệ.'; render(); return; }
-    auth.msg = 'Đang gửi…'; render();
+    if (!/^\S+@\S+\.\S+$/.test(email)) { msg.textContent = 'Email chưa hợp lệ.'; return; }
+    msg.textContent = 'Đang gửi…';
     const { error } = await sb.auth.signInWithOtp({ email, options: { emailRedirectTo: redirectUrl() } });
-    auth.sent = !error;
-    auth.msg = error ? 'Không gửi được: ' + error.message : 'Đã gửi link đăng nhập. Mở email trên thiết bị này và bấm vào link.';
-    render();
+    msg.textContent = error ? 'Không gửi được: ' + error.message : 'Đã gửi link đăng nhập. Mở email trên thiết bị này và bấm vào link.';
   }
   async function signInGithub() {
     await sb.auth.signInWithOAuth({ provider: 'github', options: { redirectTo: redirectUrl() } });
   }
-  async function signOut() { await sb.auth.signOut(); }
+  async function signOut() { await sb.auth.signOut(); closeLogin(); }
 
-  function syncCard() {
+  /* ---------- Tài khoản: sidebar, header, hộp thoại ---------- */
+  const fmt = (t) => esc(t).replace(/`([^`]+)`/g, '<code>$1</code>');
+  function whoName() { return auth.name || (auth.email ? auth.email.split('@')[0] : 'Tài khoản'); }
+  function acctHtml(side) {
     if (!sb) return '';
-    let body;
-    if (uid) {
-      body = '<p class="sub">Đang đăng nhập: <b>' + esc(auth.email || 'tài khoản của bạn') + '</b>. Tiến độ tự đồng bộ giữa các thiết bị cùng tài khoản.</p>' +
-        '<div class="row-actions"><button class="btn ghost" data-act="signout" data-key="signout">Đăng xuất</button></div>';
-    } else {
-      body = '<p class="sub">Đăng nhập để đồng bộ tiến độ giữa điện thoại và máy tính. Chưa đăng nhập thì tiến độ chỉ lưu trên thiết bị này.</p>' +
-        '<div class="field"><label for="auth-email">Email nhận link đăng nhập</label><input type="email" id="auth-email" data-key="auth-email" autocomplete="email" value="' + esc(auth.email) + '"></div>' +
-        '<div class="row-actions"><button class="btn" data-act="send-link" data-key="send-link">Gửi link đăng nhập</button>' +
-        '<button class="btn ghost" data-act="github" data-key="github">Đăng nhập bằng GitHub</button></div>' +
-        (auth.msg ? '<p class="sub" role="status" style="margin-top:10px">' + esc(auth.msg) + '</p>' : '');
-    }
-    return '<section class="card sync-card"><h2>Đồng bộ</h2>' + body + '</section>';
+    if (!uid) return '<button class="btn' + (side ? '' : ' sm') + '" data-act="open-login" data-key="login-' + (side ? 's' : 't') + '">Đăng nhập</button>';
+    const ini = esc((whoName()[0] || '?').toUpperCase());
+    if (!side) return '<button class="av" data-act="open-login" data-key="acct-t" aria-label="Tài khoản ' + esc(auth.email) + '">' + ini + '</button>';
+    return '<div class="who"><span class="av" aria-hidden="true">' + ini + '</span><span class="who-t"><b>' + esc(whoName()) + '</b><small>' + esc(auth.email) + '</small></span></div>' +
+      '<button class="btn ghost sm" data-act="signout" data-key="signout">Đăng xuất</button>';
   }
+  function renderAcct() {
+    const side = $('#acct-side'), top = $('#acct-top');
+    if (side) side.innerHTML = acctHtml(true);
+    if (top) top.innerHTML = acctHtml(false);
+  }
+  function loginBody() {
+    if (uid) {
+      return '<h2 id="login-t">Tài khoản</h2><p class="sub">Đang đăng nhập: <b>' + esc(whoName()) + '</b><br>' + esc(auth.email) +
+        '</p><p class="sub" style="margin-top:8px">Tiến độ tự đồng bộ giữa các thiết bị cùng tài khoản.</p>' +
+        '<div class="row-actions"><button class="btn ghost" data-act="signout" data-key="signout2">Đăng xuất</button><button class="btn ghost" data-act="close-login" data-key="close">Đóng</button></div>';
+    }
+    return '<h2 id="login-t">Đăng nhập để đồng bộ</h2><p class="sub">Tiến độ sẽ đồng bộ giữa điện thoại và máy tính. Chưa đăng nhập thì tiến độ chỉ lưu trên thiết bị này.</p>' +
+      '<div class="field"><label for="auth-email">Email nhận link đăng nhập</label><input type="email" id="auth-email" autocomplete="email" value="' + esc(auth.email) + '"></div>' +
+      '<div class="row-actions"><button class="btn" data-act="send-link" data-key="send-link">Gửi link đăng nhập</button>' +
+      '<button class="btn ghost" data-act="github" data-key="github">Đăng nhập bằng GitHub</button>' +
+      '<button class="btn ghost" data-act="close-login" data-key="close">Đóng</button></div>' +
+      '<p class="sub" id="login-msg" role="status" style="margin-top:10px"></p>';
+  }
+  function openLogin() {
+    const d = $('#login');
+    d.innerHTML = '<div class="dlg">' + loginBody() + '</div>';
+    if (!d.open) d.showModal();
+  }
+  function closeLogin() { const d = $('#login'); if (d.open) d.close(); }
 
   /* ---------- Sự kiện ---------- */
   document.addEventListener('click', (e) => {
@@ -348,6 +404,7 @@
     if (act === 'done-next') { const nw = nextWeek(); if (nw) setDone('w' + nw, true); }
     else if (act === 'goto-week') {
       const w = +t.dataset.w;
+      ui.open[w] = true;
       ui.rphase = phaseOf(w).id;
       setTab('roadmap');
       const el = document.getElementById('w' + w);
@@ -366,6 +423,9 @@
       else { state = fresh(); ui.confirmReset = false; persist(); render(); }
     }
     else if (act === 'cancel-reset') { ui.confirmReset = false; render(); }
+    else if (act === 'open-login') openLogin();
+    else if (act === 'close-login') closeLogin();
+    else if (act === 'toggle-week') { const w = +t.dataset.w; ui.open[w] = !ui.open[w]; render(); }
     else if (act === 'send-link') sendLink();
     else if (act === 'github') signInGithub();
     else if (act === 'signout') signOut();
@@ -389,8 +449,10 @@
   if (TABS.indexOf(h0) >= 0) ui.tab = h0;
   // Mở ngay tại giai đoạn của tuần tiếp theo.
   const nw0 = nextWeek();
+  if (nw0) ui.open[nw0] = true;
   if (nw0) { ui.rphase = phaseOf(nw0).id; ui.kphase = phaseOf(nw0).id; }
   setSync('local');
   render();
+  renderAcct();
   initCloud();
 })();
