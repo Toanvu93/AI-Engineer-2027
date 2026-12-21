@@ -13,18 +13,18 @@
   const $ = (s) => document.querySelector(s);
 
   /* ---------- Trạng thái ---------- */
-  const fresh = () => ({ done: {}, start: R.start, ts: 0 });
+  const fresh = () => ({ done: {}, start: R.start, ts: 0, vid: {} });
   function load() {
     try {
       const s = JSON.parse(localStorage.getItem(LS_KEY));
-      if (s && s.done) return { done: s.done, start: s.start || R.start, ts: s.ts || 0 };
+      if (s && s.done) return { done: s.done, start: s.start || R.start, ts: s.ts || 0, vid: s.vid || {} };
     } catch (e) { /* không có localStorage: dùng trạng thái mới */ }
     return fresh();
   }
   function saveLocal() { try { localStorage.setItem(LS_KEY, JSON.stringify(state)); } catch (e) { /* bỏ qua */ } }
 
   let state = load();
-  const ui = { open: {}, tab: 'today', rphase: 1, kphase: 1, rkind: 'all', rphasef: 0, confirmReset: false };
+  const ui = { open: {}, play: {}, menu: false, tab: 'today', rphase: 1, kphase: 1, rkind: 'all', rphasef: 0, confirmReset: false };
 
   const isDone = (id) => !!state.done[id];
   const phaseOf = (w) => R.phases.find((p) => w >= p.weeks[0] && w <= p.weeks[1]);
@@ -74,6 +74,60 @@
       '<span class="box"></span></label><div class="row-body">' + inner + '</div></div>';
   }
 
+  /* ---------- Video YouTube ---------- */
+  // spec: 'v:<id 11 ký tự>' (một video) hoặc 'l:<list id>' (playlist)
+  function parseYT(url) {
+    let u;
+    try { u = new URL(String(url).trim()); } catch (e) { return null; }
+    const host = u.hostname.replace(/^www\.|^m\./, '');
+    const okId = (x) => /^[A-Za-z0-9_-]{11}$/.test(x || '');
+    const okList = (x) => /^[A-Za-z0-9_-]{10,60}$/.test(x || '');
+    if (host === 'youtu.be') { const id = u.pathname.slice(1).split('/')[0]; return okId(id) ? 'v:' + id : null; }
+    if (host !== 'youtube.com' && host !== 'youtube-nocookie.com') return null;
+    const v = u.searchParams.get('v'), l = u.searchParams.get('list');
+    if (okId(v)) return 'v:' + v;
+    const m = /^\/(?:embed|shorts|live)\/([A-Za-z0-9_-]{11})/.exec(u.pathname);
+    if (m) return 'v:' + m[1];
+    if (okList(l)) return 'l:' + l;
+    return null;
+  }
+  function embedUrl(spec, autoplay) {
+    const kind = spec.slice(0, 1), id = spec.slice(2), ap = autoplay ? '&autoplay=1' : '';
+    return kind === 'l' ? 'https://www.youtube-nocookie.com/embed/videoseries?list=' + encodeURIComponent(id) + '&rel=0' + ap
+      : 'https://www.youtube-nocookie.com/embed/' + encodeURIComponent(id) + '?rel=0' + ap;
+  }
+  function defaultVideo(phaseId) {
+    const r = RES.find((x) => x.kind === 'video' && x.p.indexOf(phaseId) >= 0 && parseYT(x.u));
+    return r ? { spec: parseYT(r.u), title: r.t } : null;
+  }
+  function iframeHtml(spec, title) {
+    return '<iframe src="' + esc(embedUrl(spec, true)) + '" title="' + esc(title) + '" loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>';
+  }
+  function posterHtml(n, spec, title) {
+    const thumb = spec[0] === 'v' ? ' style="background-image:url(https://i.ytimg.com/vi/' + esc(spec.slice(2)) + '/hqdefault.jpg)"' : '';
+    return '<button class="vid-poster" data-act="play-video" data-w="' + n + '" data-key="pv-' + n + '"' + thumb + ' aria-label="Phát video: ' + esc(title) + '">' +
+      '<span class="play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></span><span class="vid-cap">' + esc(title) + '</span></button>';
+  }
+  function videoSection(n, phId) {
+    const custom = state.vid[n], def = defaultVideo(phId);
+    const spec = custom || (def && def.spec), title = custom ? 'Video của tuần ' + n : (def ? def.title : '');
+    let h = '<div class="d-sec vid-sec"><h3>Video</h3>';
+    if (spec) {
+      h += '<div class="vid" data-vw="' + n + '" data-spec="' + esc(spec) + '" data-title="' + esc(title) + '">' + (ui.play[n] ? iframeHtml(spec, title) : posterHtml(n, spec, title)) + '</div>' +
+        '<p class="sub">' + (custom ? 'Video bạn đã thêm cho tuần này.' : 'Playlist gợi ý cho giai đoạn này. Hãy chọn bài hợp với tuần ' + n + ', hoặc dán link riêng bên dưới.') + '</p>';
+    } else h += '<p class="sub">Giai đoạn này chưa có playlist gợi ý. Dán link YouTube bạn muốn học theo.</p>';
+    h += '<div class="vid-add"><input type="url" id="vurl-' + n + '" data-key="vurl-' + n + '" placeholder="Dán link YouTube" aria-label="Link YouTube cho tuần ' + n + '">' +
+      '<button class="btn ghost sm" data-act="save-video" data-w="' + n + '" data-key="sv-' + n + '">Lưu</button>' +
+      (custom ? '<button class="btn ghost sm" data-act="remove-video" data-w="' + n + '" data-key="rv-' + n + '">Xóa</button>' : '') + '</div>' +
+      '<p class="sub" id="vmsg-' + n + '" role="status"></p></div>';
+    return h;
+  }
+  function stopVideo(n) {
+    delete ui.play[n];
+    const box = document.querySelector('.vid[data-vw="' + n + '"]');
+    if (box) box.innerHTML = posterHtml(n, box.dataset.spec, box.dataset.title);
+  }
+
   function miniCheck(id, ph, title, q) {
     const on = isDone(id);
     return '<div class="mini' + (on ? ' done' : '') + '" style="--ph:' + phaseVar(ph) + '"><label class="chk"><input type="checkbox" data-id="' + id + '" data-key="' + id + '"' + (on ? ' checked' : '') +
@@ -81,10 +135,8 @@
       (q ? '<div class="row-q"><b>Tự kiểm tra:</b> ' + esc(q) + '</div>' : '') + '</div></div>';
   }
   function weekDetail(n, ph) {
-    const d = DET[n], open = !!ui.open[n];
-    if (!d) return '';
-    const btn = '<button class="link" data-act="toggle-week" data-w="' + n + '" data-key="tw-' + n + '" aria-expanded="' + open + '">' + (open ? 'Thu gọn' : 'Xem chi tiết và hướng dẫn') + '</button>';
-    if (!open) return btn;
+    const d = DET[n];
+    if (!d) return '<div class="detail">' + videoSection(n, ph) + '</div>';
     let h = '<div class="detail">';
     if (d.goal) h += '<div class="d-sec"><h3>Mục tiêu</h3><p>' + fmt(d.goal) + '</p></div>';
     if (d.learn && d.learn.length) {
@@ -98,7 +150,19 @@
     }
     if (d.steps && d.steps.length) h += '<div class="d-sec"><h3>Các bước thực hiện</h3><ol class="steps">' + d.steps.map((x) => '<li>' + fmt(x) + '</li>').join('') + '</ol></div>';
     if (d.out) h += '<div class="d-sec"><h3>Kết quả cần có</h3><p>' + fmt(d.out) + '</p></div>';
-    return h + '</div>' + btn;
+    return h + videoSection(n, ph) + '</div>';
+  }
+
+  function weekCard(n, p) {
+    const wk = R.weeks[n - 1], d = DET[n], on = isDone('w' + n), open = !!ui.open[n];
+    const steps = d && d.steps ? d.steps.length : 0;
+    return '<article class="wk-card' + (on ? ' done' : '') + (open ? ' open' : '') + '" id="w' + n + '" data-w="' + n + '" style="--ph:' + phaseVar(p.id) + '">' +
+      '<div class="wk-head"><label class="chk"><input type="checkbox" data-id="w' + n + '" data-key="w' + n + '"' + (on ? ' checked' : '') + ' aria-label="Đánh dấu xong tuần ' + n + '"><span class="box"></span></label>' +
+      '<button class="wk-toggle" data-act="toggle-week" data-w="' + n + '" data-key="tw-' + n + '" aria-expanded="' + open + '" aria-controls="wb-' + n + '">' +
+      '<span class="wk-num num">' + n + '</span><span class="wk-main"><span class="wk-title">' + esc(wk.t) + '</span><span class="wk-sub">' + esc(wk.d) + '</span></span>' +
+      '<span class="wk-meta">' + (wk.opt ? '<span class="tag opt">Tùy chọn</span>' : '') + (steps ? '<span class="meta-t">' + steps + ' bước</span>' : '') + '</span>' +
+      '<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></div>' +
+      '<div class="wk-panel" id="wb-' + n + '" role="region" aria-label="Chi tiết tuần ' + n + '"><div class="wk-inner">' + weekDetail(n, p.id) + '</div></div></article>';
   }
 
   function viewToday() {
@@ -183,21 +247,22 @@
     const p = R.phases.find((q) => q.id === ui.rphase) || R.phases[0];
     const c = countWeeks(p), t = phaseWeeks(p);
     let html = phaseChips('rphase', p.id, false);
-    html += '<section class="card phase-head" style="--ph:' + phaseVar(p.id) + '"><div class="eyebrow num">Tuần ' + p.weeks[0] + '–' + p.weeks[1] + ' · ' + c + '/' + t + ' xong</div>' +
+    html += '<section class="card phase-head" style="--ph:' + phaseVar(p.id) + '"><div class="phase-meta num">Tuần ' + p.weeks[0] + '–' + p.weeks[1] + ' · <span id="pc">' + c + '/' + t + ' xong</span></div>' +
       '<h2>Giai đoạn ' + p.id + ': ' + esc(p.name) + '</h2><p class="sub">' + esc(p.sub) + '</p>' +
       '<p class="project"><b>Dự án</b>' + esc(p.project) + '</p></section>';
-    html += '<div class="list">';
-    for (let n = p.weeks[0]; n <= p.weeks[1]; n++) {
-      const wk = R.weeks[n - 1];
-      html += checkRow('w' + n, p.id,
-        '<div class="row-top"><span class="wk">TUẦN ' + n + '</span>' + (wk.opt ? '<span class="tag opt">Tùy chọn</span>' : '') + '</div>' +
-        '<div class="row-t">' + esc(wk.t) + '</div><div class="row-d">' + esc(wk.d) + '</div>' + weekDetail(n, p.id), ui.open[n] ? 'open' : '');
-    }
+    html += '<div class="acc-bar"><span class="section-t">Các tuần</span><span><button class="link" data-act="open-all" data-key="oa">Mở tất cả</button><button class="link" data-act="close-all" data-key="ca">Thu gọn</button></span></div>';
+    html += '<div class="list acc">';
+    for (let n = p.weeks[0]; n <= p.weeks[1]; n++) html += weekCard(n, p);
     html += '</div><div class="section-t">Xong giai đoạn khi</div><div class="list">';
     p.criteria.forEach((cr, i) => {
       html += checkRow('c' + p.id + '-' + i, p.id, '<div class="row-t">' + esc(cr) + '</div>');
     });
-    return html + '</div>';
+    html += '</div>';
+    let rail = '<aside class="rail" aria-label="Mục lục các tuần"><div class="rail-t">Trong giai đoạn này</div>';
+    for (let n = p.weeks[0]; n <= p.weeks[1]; n++) {
+      rail += '<button class="rail-i' + (isDone('w' + n) ? ' done' : '') + '" data-act="goto-week" data-w="' + n + '" data-rw="' + n + '" data-key="rail-' + n + '" style="--ph:' + phaseVar(p.id) + '"><i></i><span>' + n + '. ' + esc(R.weeks[n - 1].t) + '</span></button>';
+    }
+    return '<div class="rm-main">' + html + '</div>' + rail + '</aside>';
   }
 
   function viewKnowledge() {
@@ -240,7 +305,10 @@
       const meta = '<div class="res-m"><span class="tag">' + KIND_LABEL[r.kind] + '</span>' +
         r.p.map((id) => '<span class="tag opt">Giai đoạn ' + id + '</span>').join('') + '</div>';
       const body = '<div class="res-t">' + esc(r.t) + '</div><div class="res-n">' + esc(r.n) + '</div>' + meta;
-      if (r.u && r.u.indexOf('https://') === 0) html += '<a class="res" href="' + esc(r.u) + '" target="_blank" rel="noopener noreferrer">' + body + '</a>';
+      const yt = r.u && r.kind === 'video' ? parseYT(r.u) : null;
+      if (yt) html += '<div class="res">' + body + '<div class="row-actions" style="margin-top:12px"><button class="btn sm" data-act="watch" data-spec="' + esc(yt) + '" data-t="' + esc(r.t) + '" data-key="wa-' + esc(yt) + '">Xem ngay</button>' +
+        '<a class="btn ghost sm" style="display:inline-flex;align-items:center" href="' + esc(r.u) + '" target="_blank" rel="noopener noreferrer">Mở trên YouTube</a></div></div>';
+      else if (r.u && r.u.indexOf('https://') === 0) html += '<a class="res" href="' + esc(r.u) + '" target="_blank" rel="noopener noreferrer">' + body + '</a>';
       else html += '<div class="res">' + body + '</div>';
     });
     return html + '</div>';
@@ -273,7 +341,19 @@
   function setDone(id, v) {
     if (v) state.done[id] = 1; else delete state.done[id];
     persist();
-    render();
+    if (ui.tab === 'roadmap') patchDone(id, v); else render();
+  }
+  // Trên tab Lộ trình chỉ cập nhật tại chỗ để không làm video đang phát bị tải lại.
+  function patchDone(id, v) {
+    document.querySelectorAll('[data-id="' + id + '"]').forEach((i) => {
+      i.checked = v;
+      const c = i.closest('.wk-card, .mini, .row');
+      if (c) c.classList.toggle('done', v);
+    });
+    const m = /^w(\d+)$/.exec(id), r = m && document.querySelector('[data-rw="' + m[1] + '"]');
+    if (r) r.classList.toggle('done', v);
+    const p = R.phases.find((q) => q.id === ui.rphase), el = $('#pc');
+    if (p && el) el.textContent = countWeeks(p) + '/' + phaseWeeks(p) + ' xong';
   }
 
   /* ---------- Đồng bộ (Supabase) ---------- */
@@ -299,7 +379,7 @@
     if (!sb || !uid || !ready) return;
     setSync('saving');
     const { error } = await sb.from(TABLE).upsert({
-      user_id: uid, done: Object.keys(state.done), start_date: state.start || '', ts: state.ts, updated_at: new Date().toISOString()
+      user_id: uid, done: Object.keys(state.done).concat(Object.keys(state.vid).map((w) => 'v' + w + '=' + state.vid[w])), start_date: state.start || '', ts: state.ts, updated_at: new Date().toISOString()
     });
     setSync(error ? 'error' : 'cloud');
   }
@@ -311,9 +391,12 @@
       if (error) { setSync('error'); return; }
       ready = true;
       if (data && (data.ts || 0) > (state.ts || 0)) {
-        const map = {};
-        (data.done || []).forEach((k) => { map[k] = 1; });
-        state = { done: map, start: data.start_date || state.start, ts: data.ts };
+        const map = {}, vid = {};
+        (data.done || []).forEach((k) => {
+          const m = /^v(\d+)=([vl]:[A-Za-z0-9_-]+)$/.exec(k); // video được lưu chung trong mảng done
+          if (m) vid[m[1]] = m[2]; else map[k] = 1;
+        });
+        state = { done: map, vid: vid, start: data.start_date || state.start, ts: data.ts };
         saveLocal();
         render();
         setSync('cloud');
@@ -361,13 +444,20 @@
   /* ---------- Tài khoản: sidebar, header, hộp thoại ---------- */
   const fmt = (t) => esc(t).replace(/`([^`]+)`/g, '<code>$1</code>');
   function whoName() { return auth.name || (auth.email ? auth.email.split('@')[0] : 'Tài khoản'); }
+  const ICON_USER = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.6"/><path d="M5 20a7 7 0 0114 0"/></svg>';
+  const ICON_CHEV = '<svg class="chev lbl" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
   function acctHtml(side) {
     if (!sb) return '';
-    if (!uid) return '<button class="btn' + (side ? '' : ' sm') + '" data-act="open-login" data-key="login-' + (side ? 's' : 't') + '">Đăng nhập</button>';
+    if (!uid) {
+      if (!side) return '<button class="btn sm" data-act="open-login" data-key="login-t">Đăng nhập</button>';
+      return '<button class="tab acct-in" data-act="open-login" data-key="login-s" data-tip="Đăng nhập">' + ICON_USER + '<span class="lbl">Đăng nhập</span></button>';
+    }
     const ini = esc((whoName()[0] || '?').toUpperCase());
     if (!side) return '<button class="av" data-act="open-login" data-key="acct-t" aria-label="Tài khoản ' + esc(auth.email) + '">' + ini + '</button>';
-    return '<div class="who"><span class="av" aria-hidden="true">' + ini + '</span><span class="who-t"><b>' + esc(whoName()) + '</b><small>' + esc(auth.email) + '</small></span></div>' +
-      '<button class="btn ghost sm" data-act="signout" data-key="signout">Đăng xuất</button>';
+    return '<button class="acct-chip" data-act="toggle-menu" data-key="acct-chip" data-tip="' + esc(whoName()) + '" aria-haspopup="menu" aria-expanded="' + ui.menu + '">' +
+      '<span class="av" aria-hidden="true">' + ini + '</span><span class="who-t lbl"><b>' + esc(whoName()) + '</b><small>' + esc(auth.email) + '</small></span>' + ICON_CHEV + '</button>' +
+      (ui.menu ? '<div class="menu" role="menu"><div class="menu-h"><b>' + esc(whoName()) + '</b><small>' + esc(auth.email) + '</small></div>' +
+        '<button role="menuitem" data-act="signout" data-key="signout">Đăng xuất</button></div>' : '');
   }
   function renderAcct() {
     const side = $('#acct-side'), top = $('#acct-top');
@@ -394,6 +484,46 @@
   }
   function closeLogin() { const d = $('#login'); if (d.open) d.close(); }
 
+  /* ---------- Accordion, sidebar, video ---------- */
+  function syncOpen() {
+    document.querySelectorAll('.wk-card').forEach((c) => {
+      const w = +c.dataset.w, o = !!ui.open[w];
+      c.classList.toggle('open', o);
+      const b = c.querySelector('.wk-toggle'); if (b) b.setAttribute('aria-expanded', o);
+      if (!o) stopVideo(w);
+    });
+  }
+  function toggleWeek(w) {
+    const was = !!ui.open[w];
+    ui.open = {};
+    if (!was) ui.open[w] = true;
+    syncOpen();
+    if (!was) {
+      const c = document.getElementById('w' + w);
+      if (c) setTimeout(() => { const y = c.getBoundingClientRect().top; if (y < 8 || y > window.innerHeight * 0.5) c.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 120);
+    }
+  }
+  function saveVideo(w) {
+    const input = document.getElementById('vurl-' + w), msg = document.getElementById('vmsg-' + w);
+    const spec = parseYT(input ? input.value : '');
+    if (!spec) { if (msg) msg.textContent = 'Link chưa đúng. Hãy dán link video hoặc playlist YouTube.'; return; }
+    state.vid[w] = spec; delete ui.play[w];
+    persist(); render();
+    const m2 = document.getElementById('vmsg-' + w); if (m2) m2.textContent = 'Đã lưu video.';
+  }
+  function openPlayer(spec, title) {
+    const d = $('#player');
+    d.innerHTML = '<div class="dlg player-in"><div class="player-h"><h2>' + esc(title) + '</h2><button class="btn ghost sm" data-act="close-player" data-key="cp">Đóng</button></div>' +
+      '<div class="vid">' + iframeHtml(spec, title) + '</div></div>';
+    if (!d.open) d.showModal();
+  }
+  function closePlayer() { const d = $('#player'); if (d.open) d.close(); }
+  function toggleSide() {
+    const c = document.body.classList.toggle('side-collapsed');
+    try { localStorage.setItem('lotrinh-side', c ? '1' : '0'); } catch (e) { /* bỏ qua */ }
+    const b = $('#side-toggle'); if (b) { b.setAttribute('aria-expanded', !c); b.setAttribute('aria-label', c ? 'Mở rộng thanh bên' : 'Thu gọn thanh bên'); }
+  }
+
   /* ---------- Sự kiện ---------- */
   document.addEventListener('click', (e) => {
     const tabBtn = e.target.closest('[data-tab]');
@@ -404,7 +534,7 @@
     if (act === 'done-next') { const nw = nextWeek(); if (nw) setDone('w' + nw, true); }
     else if (act === 'goto-week') {
       const w = +t.dataset.w;
-      ui.open[w] = true;
+      ui.open = {}; ui.open[w] = true;
       ui.rphase = phaseOf(w).id;
       setTab('roadmap');
       const el = document.getElementById('w' + w);
@@ -425,7 +555,19 @@
     else if (act === 'cancel-reset') { ui.confirmReset = false; render(); }
     else if (act === 'open-login') openLogin();
     else if (act === 'close-login') closeLogin();
-    else if (act === 'toggle-week') { const w = +t.dataset.w; ui.open[w] = !ui.open[w]; render(); }
+    else if (act === 'toggle-week') toggleWeek(+t.dataset.w);
+    else if (act === 'open-all') { const p = R.phases.find((q) => q.id === ui.rphase); for (let n = p.weeks[0]; n <= p.weeks[1]; n++) ui.open[n] = true; syncOpen(); }
+    else if (act === 'close-all') { Object.keys(ui.play).forEach((w) => stopVideo(w)); ui.open = {}; syncOpen(); }
+    else if (act === 'toggle-side') toggleSide();
+    else if (act === 'toggle-menu') { ui.menu = !ui.menu; renderAcct(); }
+    else if (act === 'play-video') {
+      const w = +t.dataset.w, box = document.querySelector('.vid[data-vw="' + w + '"]');
+      if (box) { ui.play[w] = true; box.innerHTML = iframeHtml(box.dataset.spec, box.dataset.title); }
+    }
+    else if (act === 'save-video') saveVideo(+t.dataset.w);
+    else if (act === 'remove-video') { delete state.vid[+t.dataset.w]; delete ui.play[+t.dataset.w]; persist(); render(); }
+    else if (act === 'watch') openPlayer(t.dataset.spec, t.dataset.t);
+    else if (act === 'close-player') closePlayer();
     else if (act === 'send-link') sendLink();
     else if (act === 'github') signInGithub();
     else if (act === 'signout') signOut();
@@ -439,6 +581,18 @@
     }
   });
 
+  document.addEventListener('keydown', (e) => {
+    const el = e.target;
+    if (e.key === 'Enter' && el.id && el.id.indexOf('vurl-') === 0) { e.preventDefault(); saveVideo(+el.id.slice(5)); }
+    if (e.key === 'Escape' && ui.menu) { ui.menu = false; renderAcct(); }
+  });
+  document.addEventListener('click', (e) => {
+    if (ui.menu && !e.target.closest('.acct-side')) { ui.menu = false; renderAcct(); }
+    const d = e.target;
+    if (d && d.tagName === 'DIALOG' && d.open) d.close(); // bấm nền mờ để đóng
+  });
+  $('#player').addEventListener('close', () => { $('#player').innerHTML = ''; });
+
   window.addEventListener('hashchange', () => {
     const h = location.hash.slice(1);
     if (TABS.indexOf(h) >= 0 && h !== ui.tab) { ui.tab = h; ui.confirmReset = false; render(); window.scrollTo(0, 0); }
@@ -451,6 +605,7 @@
   const nw0 = nextWeek();
   if (nw0) ui.open[nw0] = true;
   if (nw0) { ui.rphase = phaseOf(nw0).id; ui.kphase = phaseOf(nw0).id; }
+  try { if (localStorage.getItem('lotrinh-side') === '1') { document.body.classList.add('side-collapsed'); const b = $('#side-toggle'); if (b) { b.setAttribute('aria-expanded', 'false'); b.setAttribute('aria-label', 'Mở rộng thanh bên'); } } } catch (e) { /* bỏ qua */ }
   setSync('local');
   render();
   renderAcct();
