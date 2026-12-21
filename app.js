@@ -125,6 +125,8 @@
     }).join('');
     html += '<section class="card"><h2>Tiến độ theo giai đoạn</h2><div class="bars">' + bars + '</div></section>';
 
+    html += syncCard();
+
     html += '<section class="card"><h2>Lịch học</h2><p class="sub">Ngày bắt đầu dùng để so tiến độ của bạn với lịch 52 tuần. Lỡ tuần thì bỏ mục tùy chọn và đi tiếp, không học bù.</p>' +
       '<div class="field"><label for="start-date">Ngày bắt đầu tuần 1</label><input type="date" id="start-date" data-key="start" value="' + esc(state.start || '') + '"></div>' +
       '<div class="row-actions">' +
@@ -240,9 +242,13 @@
     render();
   }
 
-  /* ---------- Đồng bộ ---------- */
-  let ref = null, ready = false, pushTimer = 0;
-  const SYNC_TEXT = { local: 'Lưu trên thiết bị này', cloud: 'Đã đồng bộ', saving: 'Đang lưu…', error: 'Chưa đồng bộ được' };
+  /* ---------- Đồng bộ (Supabase) ---------- */
+  const SB_URL = 'https://jwqtfvfdfpvgimoxopvg.supabase.co';
+  const SB_KEY = 'sb_publishable_kHehiKirQuOxLifs98GOsg_8EY9QC3k'; // khóa công khai; dữ liệu được bảo vệ bằng RLS
+  const TABLE = 'roadmap_progress';
+  let sb = null, uid = null, ready = false, pushTimer = 0, pulling = false;
+  const auth = { email: '', msg: '', sent: false };
+  const SYNC_TEXT = { local: 'Lưu trên thiết bị này', login: 'Chưa đăng nhập', cloud: 'Đã đồng bộ', saving: 'Đang lưu…', error: 'Chưa đồng bộ được' };
   function setSync(mode) {
     const el = $('#sync');
     el.dataset.mode = mode;
@@ -251,51 +257,84 @@
   function persist() {
     state.ts = Date.now();
     saveLocal();
-    if (!ref || !ready) return;
+    if (!sb || !uid || !ready) return;
     clearTimeout(pushTimer);
     pushTimer = setTimeout(push, 700);
   }
   async function push() {
-    if (!ref || !ready) return;
+    if (!sb || !uid || !ready) return;
     setSync('saving');
-    try {
-      await ref.set({ done: Object.keys(state.done), start: state.start || '', ts: state.ts });
-      setSync('cloud');
-    } catch (e) { setSync('error'); }
+    const { error } = await sb.from(TABLE).upsert({
+      user_id: uid, done: Object.keys(state.done), start_date: state.start || '', ts: state.ts, updated_at: new Date().toISOString()
+    });
+    setSync(error ? 'error' : 'cloud');
   }
-  const withTimeout = (p, ms) => new Promise((res, rej) => {
-    const t = setTimeout(() => rej(new Error('timeout')), ms);
-    p.then((v) => { clearTimeout(t); res(v); }, (e) => { clearTimeout(t); rej(e); });
-  });
-
-  async function initCloud() {
+  async function pull() {
+    if (!sb || !uid || pulling) return;
+    pulling = true;
     try {
-      if (!window.claude || !window.claude.use) return;
-      const [db, user] = await Promise.all([window.claude.use('db'), window.claude.use('user')]);
-      if (!db || !user) return;
-      const id = await user.id();
-      if (!id) return;
-      ref = db.doc('data/users/' + id + '/progress');
-      const snap = await withTimeout(ref.get(), 10000);
-      const fromCache = !!(snap.metadata && snap.metadata.fromCache);
-      if (snap.exists) {
-        const r = snap.data() || {};
-        if ((r.ts || 0) > (state.ts || 0)) {
-          const map = {};
-          (r.done || []).forEach((k) => { map[k] = 1; });
-          state = { done: map, start: r.start || state.start, ts: r.ts };
-          saveLocal();
-          render();
-        }
-        ready = true;
+      const { data, error } = await sb.from(TABLE).select('done,start_date,ts').eq('user_id', uid).maybeSingle();
+      if (error) { setSync('error'); return; }
+      ready = true;
+      if (data && (data.ts || 0) > (state.ts || 0)) {
+        const map = {};
+        (data.done || []).forEach((k) => { map[k] = 1; });
+        state = { done: map, start: data.start_date || state.start, ts: data.ts };
+        saveLocal();
+        render();
         setSync('cloud');
-        if ((state.ts || 0) > (r.ts || 0) && !fromCache) await push();
-      } else if (!fromCache) {
-        ready = true;
-        setSync('cloud');
-        if (Object.keys(state.done).length) await push();
-      }
+      } else if ((state.ts || 0) > ((data && data.ts) || 0)) await push();
+      else setSync('cloud');
     } catch (e) { setSync('error'); }
+    finally { pulling = false; }
+  }
+  function onSession(session) {
+    const nextId = session && session.user ? session.user.id : null;
+    if (nextId === uid) return;
+    uid = nextId; ready = false;
+    auth.email = session && session.user ? (session.user.email || '') : '';
+    auth.sent = false; auth.msg = '';
+    if (uid) { setSync('saving'); pull(); } else setSync('login');
+    render();
+  }
+  function initCloud() {
+    if (!window.supabase || !window.supabase.createClient) return; // không tải được thư viện: vẫn chạy cục bộ
+    sb = window.supabase.createClient(SB_URL, SB_KEY, { auth: { persistSession: true, detectSessionInUrl: true, flowType: 'pkce' } });
+    setSync('login');
+    sb.auth.onAuthStateChange((_ev, session) => { setTimeout(() => onSession(session), 0); });
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) pull(); });
+  }
+  const redirectUrl = () => location.origin + location.pathname;
+  async function sendLink() {
+    const input = $('#auth-email');
+    const email = input ? input.value.trim() : '';
+    auth.email = email;
+    if (!/^\S+@\S+\.\S+$/.test(email)) { auth.msg = 'Email chưa hợp lệ.'; render(); return; }
+    auth.msg = 'Đang gửi…'; render();
+    const { error } = await sb.auth.signInWithOtp({ email, options: { emailRedirectTo: redirectUrl() } });
+    auth.sent = !error;
+    auth.msg = error ? 'Không gửi được: ' + error.message : 'Đã gửi link đăng nhập. Mở email trên thiết bị này và bấm vào link.';
+    render();
+  }
+  async function signInGithub() {
+    await sb.auth.signInWithOAuth({ provider: 'github', options: { redirectTo: redirectUrl() } });
+  }
+  async function signOut() { await sb.auth.signOut(); }
+
+  function syncCard() {
+    if (!sb) return '';
+    let body;
+    if (uid) {
+      body = '<p class="sub">Đang đăng nhập: <b>' + esc(auth.email || 'tài khoản của bạn') + '</b>. Tiến độ tự đồng bộ giữa các thiết bị cùng tài khoản.</p>' +
+        '<div class="row-actions"><button class="btn ghost" data-act="signout" data-key="signout">Đăng xuất</button></div>';
+    } else {
+      body = '<p class="sub">Đăng nhập để đồng bộ tiến độ giữa điện thoại và máy tính. Chưa đăng nhập thì tiến độ chỉ lưu trên thiết bị này.</p>' +
+        '<div class="field"><label for="auth-email">Email nhận link đăng nhập</label><input type="email" id="auth-email" data-key="auth-email" autocomplete="email" value="' + esc(auth.email) + '"></div>' +
+        '<div class="row-actions"><button class="btn" data-act="send-link" data-key="send-link">Gửi link đăng nhập</button>' +
+        '<button class="btn ghost" data-act="github" data-key="github">Đăng nhập bằng GitHub</button></div>' +
+        (auth.msg ? '<p class="sub" role="status" style="margin-top:10px">' + esc(auth.msg) + '</p>' : '');
+    }
+    return '<section class="card"><h2>Đồng bộ</h2>' + body + '</section>';
   }
 
   /* ---------- Sự kiện ---------- */
@@ -326,6 +365,9 @@
       else { state = fresh(); ui.confirmReset = false; persist(); render(); }
     }
     else if (act === 'cancel-reset') { ui.confirmReset = false; render(); }
+    else if (act === 'send-link') sendLink();
+    else if (act === 'github') signInGithub();
+    else if (act === 'signout') signOut();
   });
 
   document.addEventListener('change', (e) => {
