@@ -223,6 +223,7 @@ window.RESOURCES = [
 
   { kind: "video", t: "Playlist Data Engineering Zoomcamp", u: "https://www.youtube.com/playlist?list=PL3MmuxUbc_hJed7dXYoJw8DoCuVHhGEQb", n: "Kênh DataTalksClub.", p: [2, 5] },
   { kind: "video", t: "Playlist LLM Zoomcamp", u: "https://www.youtube.com/playlist?list=PL3MmuxUbc_hLZFNgSad56pDBKK8KO0XIv", n: "Kênh DataTalksClub; còn có workshop về RAG, evaluation, monitoring.", p: [3, 5] },
+  { kind: "video", t: "CS50P: khóa đầy đủ (freeCodeCamp)", u: "https://www.youtube.com/watch?v=nLRL_NcnK-4", n: "Toàn bộ khóa Harvard CS50P trong một video; dùng cho các tuần Python ở giai đoạn 1, có thể tua theo từng bài.", p: [1] },
   { kind: "video", t: "CS50P trên freeCodeCamp", u: "https://www.freecodecamp.org/news/learn-python-from-harvard-university/", n: "10 bài giảng video.", p: [1] },
 
   { kind: "doc", t: "Simon Willison's Weblog", u: "https://simonwillison.net/", n: "Theo dõi thực hành LLM.", p: [3, 5] },
