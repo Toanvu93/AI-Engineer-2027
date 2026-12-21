@@ -160,3 +160,39 @@ a.res .res-t { color: var(--accent); }
   .app { padding-top: 32px; }
   .hero .big { font-size: 72px; }
 }
+
+/* Dashboard trên màn hình rộng: thanh bên trái, lưới nhiều cột. Mobile giữ nguyên một cột. */
+@media (min-width: 1024px) {
+  body { padding-left: 232px; }
+  .app { max-width: 1240px; padding: 28px 36px 48px; }
+  .top { padding-bottom: 20px; }
+  .brand { font-size: 22px; }
+
+  .tabs { top: 0; right: auto; width: 232px; border-top: 0; border-right: 1px solid var(--line); padding: 28px 14px; background: var(--surface); backdrop-filter: none; }
+  .tabs-in { max-width: none; margin: 0; display: flex; flex-direction: column; gap: 6px; }
+  .tab { flex-direction: row; justify-content: flex-start; gap: 12px; min-height: 48px; padding: 0 14px; font-size: 15px; }
+
+  main { gap: 20px; }
+
+  /* Hôm nay: lưới 2 cột */
+  main.v-today { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+  .v-today .hero { grid-column: 1; grid-row: 1; height: 100%; }
+  .v-today .stats { grid-column: 2; grid-row: 1; grid-template-columns: 1fr; height: 100%; align-content: stretch; }
+  .v-today .stat { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .v-today .stat b { order: 2; font-size: 30px; }
+  .v-today .stat span { font-size: 15px; }
+  .v-today .weeks { grid-column: 1 / -1; }
+  .v-today .strip { grid-template-columns: repeat(26, 1fr); }
+  .v-today .phases { grid-column: 1; grid-row: span 2; height: 100%; }
+  .v-today .sync-card { grid-column: 2; }
+  .v-today .sched { grid-column: 2; }
+
+  /* Lộ trình, kiến thức, tài nguyên: danh sách 2 cột */
+  .list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; align-items: start; }
+  .chips { flex-wrap: wrap; overflow: visible; }
+  .section-t { margin-top: 12px; }
+}
+@media (min-width: 1500px) {
+  .app { max-width: 1400px; }
+  .v-resources .list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}

@@ -110,7 +110,7 @@
       cells += '<button class="cell' + (on ? ' on' : '') + (n === nw ? ' next' : '') + '" style="--ph:' + phaseVar(p.id) + '" data-act="goto-week" data-w="' + n + '" data-key="cell-' + n +
         '" aria-label="Tuần ' + n + ', ' + esc(wk.t) + ', ' + (on ? 'đã xong' : 'chưa xong') + '" title="Tuần ' + n + '"></button>';
     }
-    html += '<section class="card"><h2>52 tuần</h2><p class="sub">Chạm vào một ô để mở tuần đó. Ô có viền xanh là tuần tiếp theo.</p>' +
+    html += '<section class="card weeks"><h2>52 tuần</h2><p class="sub">Chạm vào một ô để mở tuần đó. Ô có viền xanh là tuần tiếp theo.</p>' +
       '<div class="strip">' + cells + '</div><div class="legend">' + kinds + '</div></section>';
 
     html += '<section class="stats">' +
@@ -123,11 +123,11 @@
       return '<div style="--ph:' + phaseVar(p.id) + '"><div class="bar-head"><span>' + p.id + '. ' + esc(p.name) + '</span><span class="num">' + c + '/' + t + ' tuần</span></div>' +
         '<div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="' + t + '" aria-valuenow="' + c + '"><div style="width:' + Math.round(c / t * 100) + '%"></div></div></div>';
     }).join('');
-    html += '<section class="card"><h2>Tiến độ theo giai đoạn</h2><div class="bars">' + bars + '</div></section>';
+    html += '<section class="card phases"><h2>Tiến độ theo giai đoạn</h2><div class="bars">' + bars + '</div></section>';
 
     html += syncCard();
 
-    html += '<section class="card"><h2>Lịch học</h2><p class="sub">Ngày bắt đầu dùng để so tiến độ của bạn với lịch 52 tuần. Lỡ tuần thì bỏ mục tùy chọn và đi tiếp, không học bù.</p>' +
+    html += '<section class="card sched"><h2>Lịch học</h2><p class="sub">Ngày bắt đầu dùng để so tiến độ của bạn với lịch 52 tuần. Lỡ tuần thì bỏ mục tùy chọn và đi tiếp, không học bù.</p>' +
       '<div class="field"><label for="start-date">Ngày bắt đầu tuần 1</label><input type="date" id="start-date" data-key="start" value="' + esc(state.start || '') + '"></div>' +
       '<div class="row-actions">' +
       (ui.confirmReset
@@ -219,6 +219,7 @@
     const a = document.activeElement;
     const key = a && a.dataset ? a.dataset.key : null;
     const view = $('#view');
+    view.className = 'v-' + ui.tab;
     view.innerHTML = VIEWS[ui.tab]();
     document.querySelectorAll('.tab').forEach((b) => {
       if (b.dataset.tab === ui.tab) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
@@ -334,7 +335,7 @@
         '<button class="btn ghost" data-act="github" data-key="github">Đăng nhập bằng GitHub</button></div>' +
         (auth.msg ? '<p class="sub" role="status" style="margin-top:10px">' + esc(auth.msg) + '</p>' : '');
     }
-    return '<section class="card"><h2>Đồng bộ</h2>' + body + '</section>';
+    return '<section class="card sync-card"><h2>Đồng bộ</h2>' + body + '</section>';
   }
 
   /* ---------- Sự kiện ---------- */
