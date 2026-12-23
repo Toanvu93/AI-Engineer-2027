@@ -4,6 +4,7 @@ import { isDone, type Progress } from "../lib/progress";
 import type { PhaseId } from "../types";
 import { MiniCheck } from "./MiniCheck";
 import { RichText } from "./RichText";
+import { StepList } from "./StepList";
 import { VideoSection } from "./VideoSection";
 
 interface WeekDetailPanelProps {
@@ -86,13 +87,7 @@ export function WeekDetailPanel({
       </div>
       <div className="d-sec">
         <h3>Các bước thực hiện</h3>
-        <ol className="steps">
-          {detail.steps.map((s) => (
-            <li key={s}>
-              <RichText text={s} />
-            </li>
-          ))}
-        </ol>
+        <StepList steps={detail.steps} />
       </div>
       <div className="d-sec">
         <h3>Kết quả cần có</h3>

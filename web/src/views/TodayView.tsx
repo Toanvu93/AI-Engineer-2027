@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Ring } from "../components/Ring";
-import { RichText } from "../components/RichText";
+import { StepList } from "../components/StepList";
 import { WeekStrip } from "../components/WeekStrip";
 import { ROADMAP } from "../data/roadmap";
 import { WEEK_DETAILS } from "../data/weekDetails";
@@ -102,13 +102,7 @@ export function TodayView({ progress, setDone, setStart, reset, onOpenWeek, now 
           {detail ? (
             <div className="d-sec now">
               <h3>Việc cần làm tuần này</h3>
-              <ol className="steps">
-                {detail.steps.slice(0, 4).map((s) => (
-                  <li key={s}>
-                    <RichText text={s} />
-                  </li>
-                ))}
-              </ol>
+              <StepList steps={detail.steps.slice(0, 4)} />
               {detail.steps.length > 4 ? (
                 <p className="sub">và {detail.steps.length - 4} bước nữa trong phần hướng dẫn.</p>
               ) : null}

@@ -38,6 +38,23 @@ describe("WEEK_DETAILS", () => {
     }
   });
 
+  it("bước dạng đầy đủ có link https hợp lệ, lệnh không rỗng và không trùng văn bản", () => {
+    for (const [week, d] of Object.entries(WEEK_DETAILS)) {
+      const texts = d.steps.map((s) => (typeof s === "string" ? s : s.text));
+      expect(new Set(texts).size, `tuần ${week}: có hai bước trùng văn bản`).toBe(texts.length);
+      for (const s of d.steps) {
+        if (typeof s === "string") continue;
+        for (const l of s.links ?? []) {
+          expect(l.u, `tuần ${week}: link "${l.t}"`).toMatch(/^https:\/\/\S+$/);
+          expect(l.t.length).toBeGreaterThan(0);
+        }
+        for (const c of s.cmds ?? []) {
+          expect(c.code.trim().length, `tuần ${week}: lệnh rỗng`).toBeGreaterThan(0);
+        }
+      }
+    }
+  });
+
   it("mọi tham chiếu chủ đề (refs) trỏ tới chủ đề có thật trong KNOW", () => {
     for (const [week, d] of Object.entries(WEEK_DETAILS)) {
       for (const ref of d.refs) {

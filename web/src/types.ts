@@ -56,12 +56,38 @@ export interface Resource {
   p: readonly PhaseId[];
 }
 
+/** Khối lệnh hoặc đoạn code kèm nút chép. */
+export interface StepCmd {
+  /** Nhãn ngắn, ví dụ "macOS / Linux" hoặc "main.py". */
+  label?: string;
+  /** Nội dung chép nguyên văn; nhiều dòng thì cách nhau bằng `\n`. */
+  code: string;
+}
+
+export interface StepLink {
+  t: string;
+  /** Phải là URL https đầy đủ. */
+  u: string;
+}
+
+/** Bước đầy đủ: lời hướng dẫn, lệnh, link tài liệu và lưu ý. */
+export interface StepDetail {
+  text: string;
+  cmds?: readonly StepCmd[];
+  links?: readonly StepLink[];
+  /** Lưu ý hoặc cách xử lý lỗi thường gặp. */
+  note?: string;
+}
+
+/** Chuỗi thuần là bước ngắn, không kèm lệnh hay link. */
+export type Step = string | StepDetail;
+
 export interface WeekDetail {
   goal: string;
   learn: readonly { t: string; b: string }[];
   /** Mã chủ đề trong KNOW, dạng `k<giai đoạn>-<chỉ số>`. */
   refs: readonly string[];
-  steps: readonly string[];
+  steps: readonly Step[];
   out: string;
 }
 
