@@ -42,9 +42,9 @@ export interface KnowGroup {
 }
 
 /** Khóa là giai đoạn, hoặc "x" cho nhóm kỹ năng xuyên suốt mọi giai đoạn. */
-export type Know = Record<PhaseId | "x", KnowGroup>;
+export type Know = Record<PhaseId | 'x', KnowGroup>;
 
-export type ResourceKind = "repo" | "course" | "video" | "doc" | "book";
+export type ResourceKind = 'repo' | 'course' | 'video' | 'doc' | 'book';
 
 export interface Resource {
   kind: ResourceKind;

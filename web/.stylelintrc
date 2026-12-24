@@ -1,0 +1,73 @@
+{
+  "ignoreFiles": ["playwright-report/**", "coverage/**"],
+  "extends": ["stylelint-config-standard", "stylelint-scss"],
+  "rules": {
+    "at-rule-no-unknown": [
+      true,
+      {
+        "ignoreAtRules": [
+          "tailwind",
+          "apply",
+          "variants",
+          "responsive",
+          "screen",
+          "layer",
+          "mixin",
+          "include",
+          "theme",
+          "utility"
+        ]
+      }
+    ],
+    "at-rule-prelude-no-invalid": [
+      true,
+      {
+        "ignoreAtRules": [
+          "apply",
+          "tailwind",
+          "layer",
+          "screen",
+          "theme",
+          "utility",
+          "mixin",
+          "include"
+        ]
+      }
+    ],
+    "at-rule-no-deprecated": [
+      true,
+      {
+        "ignoreAtRules": ["apply"]
+      }
+    ],
+    "function-no-unknown": [
+      true,
+      {
+        "ignoreFunctions": ["theme"]
+      }
+    ],
+    "declaration-property-value-keyword-no-deprecated": [
+      true,
+      {
+        "ignoreKeywords": ["break-word"]
+      }
+    ],
+    "declaration-property-value-no-unknown": [
+      true,
+      {
+        "ignoreProperties": { "color": "/textColor/" }
+      }
+    ],
+    "no-descending-specificity": null,
+    "selector-class-pattern": null,
+    "number-max-precision": 8,
+    "import-notation": "string",
+    "value-keyword-case": [
+      "lower",
+      {
+        "ignoreKeywords": ["/DEFAULT/"]
+      }
+    ],
+    "custom-property-pattern": null
+  }
+}

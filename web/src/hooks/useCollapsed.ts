@@ -1,10 +1,10 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from 'react';
 
-const KEY = "lotrinh-side";
+const KEY = 'lotrinh-side';
 
 function read(): boolean {
   try {
-    return localStorage.getItem(KEY) === "1";
+    return localStorage.getItem(KEY) === '1';
   } catch {
     return false;
   }
@@ -15,9 +15,9 @@ export function useCollapsed(): [boolean, () => void] {
   const [collapsed, setCollapsed] = useState(read);
 
   useEffect(() => {
-    document.body.classList.toggle("side-collapsed", collapsed);
+    document.body.classList.toggle('side-collapsed', collapsed);
     try {
-      localStorage.setItem(KEY, collapsed ? "1" : "0");
+      localStorage.setItem(KEY, collapsed ? '1' : '0');
     } catch {
       /* bỏ qua */
     }

@@ -12,6 +12,11 @@ dist
 dist-ssr
 *.local
 
+# Biến môi trường và khóa: không bao giờ commit (giữ lại file mẫu .env.example)
+.env
+.env.*
+!.env.example
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json

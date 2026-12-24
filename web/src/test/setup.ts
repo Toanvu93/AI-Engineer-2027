@@ -1,22 +1,22 @@
-import "@testing-library/jest-dom/vitest";
-import { cleanup } from "@testing-library/react";
-import { afterEach } from "vitest";
+import '@testing-library/jest-dom/vitest';
+import { cleanup } from '@testing-library/react';
+import { afterEach } from 'vitest';
 
 afterEach(() => {
   cleanup();
   localStorage.clear();
-  document.body.className = "";
-  window.location.hash = "";
+  document.body.className = '';
+  window.location.hash = '';
 });
 
 // jsdom chưa cài đặt <dialog>.showModal()/close(): bổ sung bản đơn giản cho test.
-if (typeof HTMLDialogElement.prototype.showModal !== "function") {
+if (typeof HTMLDialogElement.prototype.showModal !== 'function') {
   HTMLDialogElement.prototype.showModal = function showModal(this: HTMLDialogElement) {
-    this.setAttribute("open", "");
+    this.setAttribute('open', '');
   };
   HTMLDialogElement.prototype.close = function close(this: HTMLDialogElement) {
-    this.removeAttribute("open");
-    this.dispatchEvent(new Event("close"));
+    this.removeAttribute('open');
+    this.dispatchEvent(new Event('close'));
   };
 }
 

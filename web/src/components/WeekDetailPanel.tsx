@@ -1,11 +1,11 @@
-import { KNOW } from "../data/know";
-import { WEEK_DETAILS } from "../data/weekDetails";
-import { isDone, type Progress } from "../lib/progress";
-import type { PhaseId } from "../types";
-import { MiniCheck } from "./MiniCheck";
-import { RichText } from "./RichText";
-import { StepList } from "./StepList";
-import { VideoSection } from "./VideoSection";
+import { WEEK_DETAILS } from '../data/weekDetails';
+import { resolveKnowRefs } from '../lib/know';
+import { isDone, type Progress } from '../lib/progress';
+import type { PhaseId } from '../types';
+import { MiniCheck } from './MiniCheck';
+import { RichText } from './RichText';
+import { StepList } from './StepList';
+import { VideoSection } from './VideoSection';
 
 interface WeekDetailPanelProps {
   week: number;
@@ -15,8 +15,6 @@ interface WeekDetailPanelProps {
   onSetDone: (id: string, value: boolean) => void;
   onSetVideo: (week: number, spec: string | null) => void;
 }
-
-const REF = /^k([1-5])-(\d+)$/;
 
 export function WeekDetailPanel({
   week,
@@ -41,14 +39,11 @@ export function WeekDetailPanel({
       }}
     />
   );
-  if (!detail) return <div className="detail">{video}</div>;
+  if (!detail) {
+    return <div className="detail">{video}</div>;
+  }
 
-  const refs = detail.refs.flatMap((id) => {
-    const m = REF.exec(id);
-    const group = m?.[1] ? KNOW[Number(m[1]) as PhaseId] : undefined;
-    const topic = group?.topics[Number(m?.[2])];
-    return topic ? [{ id, topic }] : [];
-  });
+  const refs = resolveKnowRefs(detail.refs);
 
   return (
     <div className="detail">

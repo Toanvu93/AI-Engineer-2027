@@ -1,5 +1,6 @@
-import { useEffect, useRef } from "react";
-import { embedUrl } from "../lib/youtube";
+import { embedUrl } from '../lib/youtube';
+import { Button } from './ui/Button';
+import { ModalDialog } from './ui/ModalDialog';
 
 interface PlayerDialogProps {
   /** Video đang xem; null là đóng. */
@@ -9,38 +10,20 @@ interface PlayerDialogProps {
 
 /** Hộp thoại xem video YouTube (dùng thẻ <dialog> gốc của trình duyệt). */
 export function PlayerDialog({ video, onClose }: PlayerDialogProps) {
-  const ref = useRef<HTMLDialogElement>(null);
-
-  useEffect(() => {
-    const d = ref.current;
-    if (!d) return;
-    if (video && !d.open) d.showModal();
-    if (!video && d.open) d.close();
-  }, [video]);
-
   return (
-    <dialog
-      ref={ref}
+    <ModalDialog
+      open={video !== null}
+      onClose={onClose}
       className="player"
       aria-label="Trình phát video"
-      onClose={onClose}
-      onClick={(e) => {
-        if (e.target === e.currentTarget) e.currentTarget.close(); // bấm nền mờ để đóng
-      }}
     >
       {video ? (
         <div className="dlg player-in">
           <div className="player-h">
             <h2>{video.title}</h2>
-            <button
-              type="button"
-              className="btn ghost sm"
-              onClick={() => {
-                ref.current?.close();
-              }}
-            >
+            <Button variant="ghost" size="sm" onClick={onClose}>
               Đóng
-            </button>
+            </Button>
           </div>
           <div className="vid">
             <iframe
@@ -53,6 +36,6 @@ export function PlayerDialog({ video, onClose }: PlayerDialogProps) {
           </div>
         </div>
       ) : null}
-    </dialog>
+    </ModalDialog>
   );
 }

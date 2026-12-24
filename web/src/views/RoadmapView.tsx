@@ -1,13 +1,15 @@
-import { PhaseChips } from "../components/PhaseChips";
-import { Rail } from "../components/Rail";
-import { CheckRow } from "../components/CheckRow";
-import { WeekCard } from "../components/WeekCard";
-import { WeekDetailPanel } from "../components/WeekDetailPanel";
-import { ROADMAP } from "../data/roadmap";
-import { WEEK_DETAILS } from "../data/weekDetails";
-import { countWeeks, isDone, type Progress } from "../lib/progress";
-import { phaseStyle } from "../lib/ui";
-import type { PhaseId } from "../types";
+import { PhaseChips } from '../components/PhaseChips';
+import { Rail } from '../components/Rail';
+import { CheckRow } from '../components/CheckRow';
+import { WeekCard } from '../components/WeekCard';
+import { WeekDetailPanel } from '../components/WeekDetailPanel';
+import { ROADMAP } from '../data/roadmap';
+import { WEEK_DETAILS } from '../data/weekDetails';
+import { countWeeks, isDone, weekId, type Progress } from '../lib/progress';
+import { weekCount, weeksOfPhase } from '../lib/roadmap';
+import { toggleInSet } from '../lib/sets';
+import { phaseStyle } from '../lib/ui';
+import type { PhaseId } from '../types';
 
 interface RoadmapViewProps {
   progress: Progress;
@@ -33,15 +35,14 @@ export function RoadmapView({
   onGoto,
 }: RoadmapViewProps) {
   const phase = ROADMAP.phases.find((p) => p.id === phaseId) ?? ROADMAP.phases[0];
-  if (!phase) return null;
-  const weeks = ROADMAP.weeks.filter((w) => w.w >= phase.weeks[0] && w.w <= phase.weeks[1]);
-  const total = phase.weeks[1] - phase.weeks[0] + 1;
+  if (!phase) {
+    return null;
+  }
+  const weeks = weeksOfPhase(phase);
+  const total = weekCount(phase);
 
   const toggleOpen = (n: number): void => {
-    const next = new Set(openWeeks);
-    if (next.has(n)) next.delete(n);
-    else next.add(n);
-    setOpenWeeks(next);
+    setOpenWeeks(toggleInSet(openWeeks, n));
   };
 
   return (
@@ -50,12 +51,14 @@ export function RoadmapView({
         <PhaseChips
           value={phase.id}
           onChange={(p) => {
-            if (p !== "x") onPhase(p);
+            if (p !== 'x') {
+              onPhase(p);
+            }
           }}
         />
         <section className="card phase-head" style={phaseStyle(phase.id)}>
           <div className="phase-meta num">
-            Tuần {phase.weeks[0]}–{phase.weeks[1]} · {countWeeks(progress, phase.weeks)}/{total}{" "}
+            Tuần {phase.weeks[0]}–{phase.weeks[1]} · {countWeeks(progress, phase.weeks)}/{total}{' '}
             xong
           </div>
           <h2>
@@ -99,7 +102,7 @@ export function RoadmapView({
                 key={wk.w}
                 week={wk}
                 phase={phase.id}
-                done={isDone(progress, `w${String(wk.w)}`)}
+                done={isDone(progress, weekId(wk.w))}
                 open={open}
                 flash={flashWeek === wk.w}
                 steps={WEEK_DETAILS[wk.w]?.steps.length}
@@ -107,7 +110,7 @@ export function RoadmapView({
                   toggleOpen(wk.w);
                 }}
                 onToggleDone={(v) => {
-                  setDone(`w${String(wk.w)}`, v);
+                  setDone(weekId(wk.w), v);
                 }}
               >
                 <WeekDetailPanel

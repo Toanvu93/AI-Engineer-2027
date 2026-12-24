@@ -1,8 +1,10 @@
-import { useState } from "react";
-import { VIDEO_CHAPTERS } from "../data/videoChapters";
-import { defaultVideo } from "../lib/video";
-import { embedUrl, fmtTime, parseYT } from "../lib/youtube";
-import type { PhaseId } from "../types";
+import { useState } from 'react';
+import { VIDEO_CHAPTERS } from '../data/videoChapters';
+import { defaultVideo } from '../lib/video';
+import { embedUrl, fmtTime, parseYT } from '../lib/youtube';
+import type { PhaseId } from '../types';
+import { Button } from './ui/Button';
+import { PlayIcon } from './ui/icons';
 
 interface VideoSectionProps {
   week: number;
@@ -25,8 +27,8 @@ export function VideoSection({
 }: VideoSectionProps) {
   const [playing, setPlaying] = useState(false);
   const [start, setStart] = useState<number | null>(null);
-  const [url, setUrl] = useState("");
-  const [message, setMessage] = useState("");
+  const [url, setUrl] = useState('');
+  const [message, setMessage] = useState('');
 
   // Đóng thẻ thì dừng video (đặt lại state ngay trong lúc render, theo cách React khuyên).
   if (!open && playing) {
@@ -39,20 +41,20 @@ export function VideoSection({
   const spec = customSpec ?? chapterInfo?.spec ?? fallback?.spec;
   const title = customSpec
     ? `Video của tuần ${String(week)}`
-    : (chapterInfo?.title ?? fallback?.title ?? "");
+    : (chapterInfo?.title ?? fallback?.title ?? '');
   const firstStart = chapterInfo?.chapters[0]?.s ?? 0;
 
   function save(): void {
     const parsed = parseYT(url);
     if (!parsed) {
-      setMessage("Link chưa đúng. Hãy dán link video hoặc playlist YouTube.");
+      setMessage('Link chưa đúng. Hãy dán link video hoặc playlist YouTube.');
       return;
     }
     onSave(parsed);
-    setUrl("");
+    setUrl('');
     setPlaying(false);
     setStart(null);
-    setMessage("Đã lưu video.");
+    setMessage('Đã lưu video.');
   }
 
   return (
@@ -76,7 +78,7 @@ export function VideoSection({
                 className="vid-poster"
                 aria-label={`Phát video: ${title}`}
                 style={
-                  spec.startsWith("v:")
+                  spec.startsWith('v:')
                     ? {
                         backgroundImage: `url(https://i.ytimg.com/vi/${spec.slice(2)}/hqdefault.jpg)`,
                       }
@@ -87,9 +89,7 @@ export function VideoSection({
                 }}
               >
                 <span className="play">
-                  <svg viewBox="0 0 24 24" aria-hidden="true">
-                    <path d="M8 5v14l11-7z" />
-                  </svg>
+                  <PlayIcon />
                 </span>
                 <span className="vid-cap">{title}</span>
               </button>
@@ -113,7 +113,7 @@ export function VideoSection({
           ) : null}
           <p className="sub">
             {customSpec
-              ? "Video bạn đã thêm cho tuần này."
+              ? 'Video bạn đã thêm cho tuần này.'
               : `Playlist gợi ý cho giai đoạn này. Hãy chọn bài hợp với tuần ${String(week)}, hoặc dán link riêng bên dưới.`}
           </p>
         </>
@@ -132,27 +132,27 @@ export function VideoSection({
             setUrl(e.target.value);
           }}
           onKeyDown={(e) => {
-            if (e.key === "Enter") {
+            if (e.key === 'Enter') {
               e.preventDefault();
               save();
             }
           }}
         />
-        <button type="button" className="btn ghost sm" onClick={save}>
+        <Button variant="ghost" size="sm" onClick={save}>
           Lưu
-        </button>
+        </Button>
         {customSpec ? (
-          <button
-            type="button"
-            className="btn ghost sm"
+          <Button
+            variant="ghost"
+            size="sm"
             onClick={() => {
               onRemove();
               setPlaying(false);
-              setMessage("");
+              setMessage('');
             }}
           >
             Xóa
-          </button>
+          </Button>
         ) : null}
       </div>
       <p className="sub" role="status">

@@ -1,6 +1,6 @@
-import { useState } from "react";
-import type { Step, StepCmd } from "../types";
-import { RichText } from "./RichText";
+import { useState } from 'react';
+import type { Step, StepCmd } from '../types';
+import { RichText } from './RichText';
 
 function CmdBlock({ cmd }: { cmd: StepCmd }) {
   const [copied, setCopied] = useState(false);
@@ -18,13 +18,13 @@ function CmdBlock({ cmd }: { cmd: StepCmd }) {
   return (
     <div className="cmd">
       <div className="cmd-bar">
-        <span>{cmd.label ?? "Terminal"}</span>
+        <span>{cmd.label ?? 'Terminal'}</span>
         <button
           type="button"
           onClick={() => void copy()}
-          aria-label={`Chép: ${cmd.label ?? "lệnh"}`}
+          aria-label={`Chép: ${cmd.label ?? 'lệnh'}`}
         >
-          {copied ? "Đã chép" : "Chép"}
+          {copied ? 'Đã chép' : 'Chép'}
         </button>
       </div>
       <pre tabIndex={0}>{cmd.code}</pre>
@@ -37,12 +37,12 @@ export function StepList({ steps }: { steps: readonly Step[] }) {
   return (
     <ol className="steps">
       {steps.map((s) => {
-        const d = typeof s === "string" ? { text: s } : s;
+        const d = typeof s === 'string' ? { text: s } : s;
         return (
           <li key={d.text}>
             <RichText text={d.text} />
             {d.cmds?.map((c) => (
-              <CmdBlock key={`${c.label ?? ""}${c.code}`} cmd={c} />
+              <CmdBlock key={`${c.label ?? ''}${c.code}`} cmd={c} />
             ))}
             {d.links?.length ? (
               <ul className="step-links">

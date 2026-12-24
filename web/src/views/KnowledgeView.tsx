@@ -1,26 +1,26 @@
-import { CheckRow } from "../components/CheckRow";
-import { PhaseChips } from "../components/PhaseChips";
-import { KNOW } from "../data/know";
-import { ROADMAP } from "../data/roadmap";
-import { isDone, type Progress } from "../lib/progress";
-import { phaseStyle } from "../lib/ui";
-import type { PhaseId } from "../types";
+import { CheckRow } from '../components/CheckRow';
+import { PhaseChips } from '../components/PhaseChips';
+import { KNOW } from '../data/know';
+import { ROADMAP } from '../data/roadmap';
+import { isDone, type Progress } from '../lib/progress';
+import { phaseStyle } from '../lib/ui';
+import type { PhaseId } from '../types';
 
 interface KnowledgeViewProps {
   progress: Progress;
   setDone: (id: string, value: boolean) => void;
-  group: PhaseId | "x";
-  onGroup: (group: PhaseId | "x") => void;
+  group: PhaseId | 'x';
+  onGroup: (group: PhaseId | 'x') => void;
 }
 
 export function KnowledgeView({ progress, setDone, group, onGroup }: KnowledgeViewProps) {
   const data = KNOW[group];
-  const phase = group === "x" ? undefined : ROADMAP.phases.find((p) => p.id === group);
-  const color: PhaseId = group === "x" ? 5 : group;
+  const phase = group === 'x' ? undefined : ROADMAP.phases.find((p) => p.id === group);
+  const color: PhaseId = group === 'x' ? 5 : group;
   const title = phase
     ? `Giai đoạn ${String(phase.id)}: ${phase.name}`
-    : "Kỹ năng xuyên suốt mọi giai đoạn";
-  const sub = phase ? phase.sub : "Rèn song song từ tuần 1 đến tuần 52.";
+    : 'Kỹ năng xuyên suốt mọi giai đoạn';
+  const sub = phase ? phase.sub : 'Rèn song song từ tuần 1 đến tuần 52.';
 
   return (
     <>

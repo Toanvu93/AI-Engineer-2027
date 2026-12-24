@@ -12,18 +12,26 @@ export function parseYT(url: string): string | null {
   } catch {
     return null;
   }
-  const host = u.hostname.replace(/^www\.|^m\./, "");
-  if (host === "youtu.be") {
-    const id = u.pathname.slice(1).split("/")[0] ?? "";
+  const host = u.hostname.replace(/^www\.|^m\./, '');
+  if (host === 'youtu.be') {
+    const id = u.pathname.slice(1).split('/')[0] ?? '';
     return ID.test(id) ? `v:${id}` : null;
   }
-  if (host !== "youtube.com" && host !== "youtube-nocookie.com") return null;
-  const v = u.searchParams.get("v") ?? "";
-  if (ID.test(v)) return `v:${v}`;
+  if (host !== 'youtube.com' && host !== 'youtube-nocookie.com') {
+    return null;
+  }
+  const v = u.searchParams.get('v') ?? '';
+  if (ID.test(v)) {
+    return `v:${v}`;
+  }
   const m = /^\/(?:embed|shorts|live)\/([A-Za-z0-9_-]{11})/.exec(u.pathname);
-  if (m?.[1]) return `v:${m[1]}`;
-  const list = u.searchParams.get("list") ?? "";
-  if (LIST.test(list)) return `l:${list}`;
+  if (m?.[1]) {
+    return `v:${m[1]}`;
+  }
+  const list = u.searchParams.get('list') ?? '';
+  if (LIST.test(list)) {
+    return `l:${list}`;
+  }
   return null;
 }
 
@@ -31,9 +39,9 @@ export function parseYT(url: string): string | null {
 export function embedUrl(spec: string, autoplay = false, start = 0): string {
   const kind = spec.slice(0, 1);
   const id = encodeURIComponent(spec.slice(2));
-  const ap = autoplay ? "&autoplay=1" : "";
-  const st = start > 0 && kind === "v" ? `&start=${String(Math.floor(start))}` : "";
-  return kind === "l"
+  const ap = autoplay ? '&autoplay=1' : '';
+  const st = start > 0 && kind === 'v' ? `&start=${String(Math.floor(start))}` : '';
+  return kind === 'l'
     ? `https://www.youtube-nocookie.com/embed/videoseries?list=${id}&rel=0${ap}`
     : `https://www.youtube-nocookie.com/embed/${id}?rel=0${ap}${st}`;
 }

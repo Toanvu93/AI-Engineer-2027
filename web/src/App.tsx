@@ -1,26 +1,21 @@
-import { useCallback, useEffect, useState } from "react";
-import { AccountMenu } from "./components/AccountMenu";
-import { Header } from "./components/Header";
-import { LoginDialog } from "./components/LoginDialog";
-import { PlayerDialog } from "./components/PlayerDialog";
-import { Sidebar } from "./components/Sidebar";
-import { ROADMAP } from "./data/roadmap";
-import { useCollapsed } from "./hooks/useCollapsed";
-import { useHashTab } from "./hooks/useHashTab";
-import { useProgress } from "./hooks/useProgress";
-import { useSupabaseSync } from "./hooks/useSupabaseSync";
-import { nextWeek } from "./lib/progress";
-import type { PhaseId } from "./types";
-import { KnowledgeView } from "./views/KnowledgeView";
-import { ResourcesView } from "./views/ResourcesView";
-import { RoadmapView } from "./views/RoadmapView";
-import { TodayView } from "./views/TodayView";
-
-const TOTAL = ROADMAP.weeks.length;
-
-function phaseOfWeek(w: number): PhaseId {
-  return ROADMAP.phases.find((p) => w >= p.weeks[0] && w <= p.weeks[1])?.id ?? 1;
-}
+import { useCallback, useEffect, useState } from 'react';
+import { AccountMenu } from './components/AccountMenu';
+import { Header } from './components/Header';
+import { LoginDialog } from './components/LoginDialog';
+import { PlayerDialog } from './components/PlayerDialog';
+import { Sidebar } from './components/Sidebar';
+import { ROADMAP } from './data/roadmap';
+import { useCollapsed } from './hooks/useCollapsed';
+import { useHashTab } from './hooks/useHashTab';
+import { useProgress } from './hooks/useProgress';
+import { useSupabaseSync } from './hooks/useSupabaseSync';
+import { nextWeek, weekId } from './lib/progress';
+import { phaseIdOfWeek, TOTAL_WEEKS } from './lib/roadmap';
+import type { PhaseId } from './types';
+import { KnowledgeView } from './views/KnowledgeView';
+import { ResourcesView } from './views/ResourcesView';
+import { RoadmapView } from './views/RoadmapView';
+import { TodayView } from './views/TodayView';
 
 function App() {
   const [tab, setTab] = useHashTab();
@@ -29,32 +24,38 @@ function App() {
   const sync = useSupabaseSync(progress, replace);
 
   // Mở sẵn tuần tiếp theo và đúng giai đoạn của nó khi vào app.
-  const [initialWeek] = useState(() => nextWeek(progress, TOTAL));
-  const [roadmapPhase, setRoadmapPhase] = useState<PhaseId>(phaseOfWeek(initialWeek || TOTAL));
-  const [knowGroup, setKnowGroup] = useState<PhaseId | "x">(phaseOfWeek(initialWeek || TOTAL));
+  const [initialWeek] = useState(() => nextWeek(progress, TOTAL_WEEKS));
+  const [roadmapPhase, setRoadmapPhase] = useState<PhaseId>(
+    phaseIdOfWeek(initialWeek || TOTAL_WEEKS)
+  );
+  const [knowGroup, setKnowGroup] = useState<PhaseId | 'x'>(
+    phaseIdOfWeek(initialWeek || TOTAL_WEEKS)
+  );
   const [openWeeks, setOpenWeeks] = useState<ReadonlySet<number>>(
-    () => new Set(initialWeek ? [initialWeek] : []),
+    () => new Set(initialWeek ? [initialWeek] : [])
   );
   const [flashWeek, setFlashWeek] = useState<number | null>(null);
   const [player, setPlayer] = useState<{ spec: string; title: string } | null>(null);
   // Hộp thoại đăng nhập: ghi lại id người dùng lúc mở, đổi người dùng (đăng nhập xong) thì tự đóng.
   const [loginFor, setLoginFor] = useState<string | null>(null);
-  const userId = sync.user?.id ?? "";
+  const userId = sync.user?.id ?? '';
   const loginOpen = loginFor !== null && loginFor === userId;
 
   const goToWeek = useCallback(
     (week: number) => {
-      setRoadmapPhase(phaseOfWeek(week));
+      setRoadmapPhase(phaseIdOfWeek(week));
       setOpenWeeks((prev) => new Set(prev).add(week));
       setFlashWeek(week);
-      setTab("roadmap");
+      setTab('roadmap');
     },
-    [setTab],
+    [setTab]
   );
 
   useEffect(() => {
-    if (flashWeek === null) return;
-    document.getElementById(`w${String(flashWeek)}`)?.scrollIntoView({ block: "center" });
+    if (flashWeek === null) {
+      return;
+    }
+    document.getElementById(weekId(flashWeek))?.scrollIntoView({ block: 'center' });
     const timer = setTimeout(() => {
       setFlashWeek(null);
     }, 1600);
@@ -85,7 +86,7 @@ function App() {
           }
         />
         <main id="view" className={`v-${tab}`} tabIndex={-1}>
-          {tab === "today" ? (
+          {tab === 'today' ? (
             <TodayView
               progress={progress}
               setDone={setDone}
@@ -94,7 +95,7 @@ function App() {
               onOpenWeek={goToWeek}
             />
           ) : null}
-          {tab === "roadmap" ? (
+          {tab === 'roadmap' ? (
             <RoadmapView
               progress={progress}
               phase={roadmapPhase}
@@ -107,7 +108,7 @@ function App() {
               onGoto={goToWeek}
             />
           ) : null}
-          {tab === "knowledge" ? (
+          {tab === 'knowledge' ? (
             <KnowledgeView
               progress={progress}
               setDone={setDone}
@@ -115,7 +116,7 @@ function App() {
               onGroup={setKnowGroup}
             />
           ) : null}
-          {tab === "resources" ? (
+          {tab === 'resources' ? (
             <ResourcesView
               onWatch={(spec, title) => {
                 setPlayer({ spec, title });

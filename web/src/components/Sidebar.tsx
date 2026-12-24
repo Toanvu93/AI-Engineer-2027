@@ -1,5 +1,5 @@
-import type { ReactNode } from "react";
-import type { Tab } from "../hooks/useHashTab";
+import type { ReactNode } from 'react';
+import type { Tab } from '../hooks/useHashTab';
 
 interface SidebarProps {
   tab: Tab;
@@ -12,8 +12,8 @@ interface SidebarProps {
 
 const ITEMS: { tab: Tab; label: string; icon: ReactNode }[] = [
   {
-    tab: "today",
-    label: "Hôm nay",
+    tab: 'today',
+    label: 'Hôm nay',
     icon: (
       <>
         <path d="M4 11l8-7 8 7" />
@@ -22,8 +22,8 @@ const ITEMS: { tab: Tab; label: string; icon: ReactNode }[] = [
     ),
   },
   {
-    tab: "roadmap",
-    label: "Lộ trình",
+    tab: 'roadmap',
+    label: 'Lộ trình',
     icon: (
       <>
         <circle cx="6" cy="6" r="2.2" />
@@ -33,8 +33,8 @@ const ITEMS: { tab: Tab; label: string; icon: ReactNode }[] = [
     ),
   },
   {
-    tab: "knowledge",
-    label: "Kiến thức",
+    tab: 'knowledge',
+    label: 'Kiến thức',
     icon: (
       <>
         <path d="M5 4h10a3 3 0 013 3v13H8a3 3 0 01-3-3z" />
@@ -43,8 +43,8 @@ const ITEMS: { tab: Tab; label: string; icon: ReactNode }[] = [
     ),
   },
   {
-    tab: "resources",
-    label: "Tài nguyên",
+    tab: 'resources',
+    label: 'Tài nguyên',
     icon: (
       <>
         <path d="M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1 1" />
@@ -64,7 +64,7 @@ export function Sidebar({ tab, onTab, collapsed, onToggle, account }: SidebarPro
           type="button"
           onClick={onToggle}
           aria-expanded={!collapsed}
-          aria-label={collapsed ? "Mở rộng thanh bên" : "Thu gọn thanh bên"}
+          aria-label={collapsed ? 'Mở rộng thanh bên' : 'Thu gọn thanh bên'}
         >
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <rect x="3.5" y="4.5" width="17" height="15" rx="3" />
@@ -80,7 +80,7 @@ export function Sidebar({ tab, onTab, collapsed, onToggle, account }: SidebarPro
             type="button"
             className="tab"
             data-tip={it.label}
-            aria-current={tab === it.tab ? "page" : undefined}
+            aria-current={tab === it.tab ? 'page' : undefined}
             onClick={() => {
               onTab(it.tab);
             }}

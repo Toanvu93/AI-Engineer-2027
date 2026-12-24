@@ -1,5 +1,7 @@
-import { useEffect, useRef, useState } from "react";
-import { displayName, type AccountUser } from "../lib/account";
+import { useState } from 'react';
+import { displayName, type AccountUser } from '../lib/account';
+import { Button } from './ui/Button';
+import { ModalDialog } from './ui/ModalDialog';
 
 interface LoginDialogProps {
   open: boolean;
@@ -18,41 +20,26 @@ export function LoginDialog({
   onGithub,
   onSignOut,
 }: LoginDialogProps) {
-  const ref = useRef<HTMLDialogElement>(null);
-  const [email, setEmail] = useState("");
-  const [message, setMessage] = useState("");
-
-  useEffect(() => {
-    const d = ref.current;
-    if (!d) return;
-    if (open && !d.open) d.showModal();
-    if (!open && d.open) d.close();
-  }, [open]);
+  const [email, setEmail] = useState('');
+  const [message, setMessage] = useState('');
 
   async function sendLink(): Promise<void> {
     const value = email.trim();
     if (!/^\S+@\S+\.\S+$/.test(value)) {
-      setMessage("Email chưa hợp lệ.");
+      setMessage('Email chưa hợp lệ.');
       return;
     }
-    setMessage("Đang gửi…");
+    setMessage('Đang gửi…');
     const error = await onEmail(value);
     setMessage(
       error
         ? `Không gửi được: ${error}`
-        : "Đã gửi link đăng nhập. Mở email trên thiết bị này và bấm vào link.",
+        : 'Đã gửi link đăng nhập. Mở email trên thiết bị này và bấm vào link.'
     );
   }
 
   return (
-    <dialog
-      ref={ref}
-      aria-labelledby="login-title"
-      onClose={onClose}
-      onClick={(e) => {
-        if (e.target === e.currentTarget) e.currentTarget.close();
-      }}
-    >
+    <ModalDialog open={open} onClose={onClose} aria-labelledby="login-title">
       <div className="dlg">
         {user ? (
           <>
@@ -66,12 +53,12 @@ export function LoginDialog({
               Tiến độ tự đồng bộ giữa các thiết bị cùng tài khoản.
             </p>
             <div className="row-actions">
-              <button type="button" className="btn ghost" onClick={onSignOut}>
+              <Button variant="ghost" onClick={onSignOut}>
                 Đăng xuất
-              </button>
-              <button type="button" className="btn ghost" onClick={onClose}>
+              </Button>
+              <Button variant="ghost" onClick={onClose}>
                 Đóng
-              </button>
+              </Button>
             </div>
           </>
         ) : (
@@ -94,21 +81,19 @@ export function LoginDialog({
               />
             </div>
             <div className="row-actions">
-              <button
-                type="button"
-                className="btn"
+              <Button
                 onClick={() => {
                   void sendLink();
                 }}
               >
                 Gửi link đăng nhập
-              </button>
-              <button type="button" className="btn ghost" onClick={onGithub}>
+              </Button>
+              <Button variant="ghost" onClick={onGithub}>
                 Đăng nhập bằng GitHub
-              </button>
-              <button type="button" className="btn ghost" onClick={onClose}>
+              </Button>
+              <Button variant="ghost" onClick={onClose}>
                 Đóng
-              </button>
+              </Button>
             </div>
             <p className="sub" role="status" style={{ marginTop: 10 }}>
               {message}
@@ -116,6 +101,6 @@ export function LoginDialog({
           </>
         )}
       </div>
-    </dialog>
+    </ModalDialog>
   );
 }

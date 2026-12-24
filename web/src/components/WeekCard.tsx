@@ -1,6 +1,9 @@
-import type { ReactNode } from "react";
-import { phaseStyle } from "../lib/ui";
-import type { PhaseId, Week } from "../types";
+import type { ReactNode } from 'react';
+import { weekId } from '../lib/progress';
+import { phaseStyle } from '../lib/ui';
+import type { PhaseId, Week } from '../types';
+import { Checkbox } from './ui/Checkbox';
+import { ChevronDownIcon } from './ui/icons';
 
 interface WeekCardProps {
   week: Week;
@@ -28,23 +31,17 @@ export function WeekCard({
   children,
 }: WeekCardProps) {
   const n = week.w;
-  const cls = ["wk-card", done && "done", open && "open", flash && "flash"]
+  const cls = ['wk-card', done && 'done', open && 'open', flash && 'flash']
     .filter(Boolean)
-    .join(" ");
+    .join(' ');
   return (
-    <article className={cls} id={`w${String(n)}`} style={phaseStyle(phase)}>
+    <article className={cls} id={weekId(n)} style={phaseStyle(phase)}>
       <div className="wk-head">
-        <label className="chk">
-          <input
-            type="checkbox"
-            checked={done}
-            aria-label={`Đánh dấu xong tuần ${String(n)}`}
-            onChange={(e) => {
-              onToggleDone(e.target.checked);
-            }}
-          />
-          <span className="box" />
-        </label>
+        <Checkbox
+          checked={done}
+          label={`Đánh dấu xong tuần ${String(n)}`}
+          onChange={onToggleDone}
+        />
         <button
           type="button"
           className="wk-toggle"
@@ -61,9 +58,7 @@ export function WeekCard({
             {week.opt ? <span className="tag opt">Tùy chọn</span> : null}
             {steps ? <span className="meta-t">{steps} bước</span> : null}
           </span>
-          <svg className="chev" viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M6 9l6 6 6-6" />
-          </svg>
+          <ChevronDownIcon className="chev" />
         </button>
       </div>
       <div
