@@ -1,7 +1,7 @@
-import { WEEK_DETAILS } from '../data/weekDetails';
-import { resolveKnowRefs } from '../lib/know';
-import { isDone, type Progress } from '../lib/progress';
-import type { PhaseId } from '../types';
+import { WEEK_DETAILS } from '@/data/weekDetails';
+import { resolveKnowRefs } from '@/lib/know';
+import { isDone, type Progress } from '@/lib/progress';
+import type { PhaseId } from '@/types';
 import { MiniCheck } from './MiniCheck';
 import { RichText } from './RichText';
 import { StepList } from './StepList';

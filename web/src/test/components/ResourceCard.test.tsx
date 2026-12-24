@@ -1,7 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
-import { ResourceCard } from '../../components/ResourceCard';
-import type { Resource } from '../../types';
+import { ResourceCard } from '@/components/ResourceCard';
+import type { Resource } from '@/types';
 
 const base: Resource = {
   kind: 'doc',

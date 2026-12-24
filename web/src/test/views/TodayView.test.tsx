@@ -1,8 +1,8 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
-import { countKnow } from '../../lib/know';
-import { freshProgress, type Progress } from '../../lib/progress';
-import { TodayView } from '../../views/TodayView';
+import { countKnow } from '@/lib/know';
+import { freshProgress, type Progress } from '@/lib/progress';
+import { TodayView } from '@/views/TodayView';
 
 const withDone = (ids: string[]): Progress => ({
   ...freshProgress('2027-01-04'),

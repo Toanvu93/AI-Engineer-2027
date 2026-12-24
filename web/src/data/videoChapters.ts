@@ -1,5 +1,5 @@
 // Chuyển từ data.js / weeks-p*.js. Chỉ đổi định dạng, không sửa nội dung.
-import type { WeekVideo } from '../types';
+import type { WeekVideo } from '@/types';
 
 export const VIDEO_CHAPTERS: Readonly<Record<number, WeekVideo>> = {
   '1': {

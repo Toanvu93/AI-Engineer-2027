@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
-import { ConfirmButton } from '../../../components/ui/ConfirmButton';
+import { ConfirmButton } from '@/components/ui/ConfirmButton';
 
 function setup() {
   const onConfirm = vi.fn();

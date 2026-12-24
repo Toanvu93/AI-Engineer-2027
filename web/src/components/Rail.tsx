@@ -1,7 +1,7 @@
-import { isDone, weekId, type Progress } from '../lib/progress';
-import { weeksOfPhase } from '../lib/roadmap';
-import { phaseStyle } from '../lib/ui';
-import type { Phase } from '../types';
+import { isDone, weekId, type Progress } from '@/lib/progress';
+import { weeksOfPhase } from '@/lib/roadmap';
+import { phaseStyle } from '@/lib/ui';
+import type { Phase } from '@/types';
 
 interface RailProps {
   phase: Phase;

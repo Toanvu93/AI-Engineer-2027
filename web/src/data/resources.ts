@@ -1,5 +1,5 @@
 // Chuyển từ data.js / weeks-p*.js. Chỉ đổi định dạng, không sửa nội dung.
-import type { Resource } from '../types';
+import type { Resource } from '@/types';
 
 export const RESOURCES: readonly Resource[] = [
   {

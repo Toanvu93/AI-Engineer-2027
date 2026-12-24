@@ -1,4 +1,4 @@
-import { embedUrl } from '../lib/youtube';
+import { embedUrl } from '@/lib/youtube';
 import { Button } from './ui/Button';
 import { ModalDialog } from './ui/ModalDialog';
 

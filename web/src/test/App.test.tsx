@@ -1,10 +1,10 @@
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import App from '../App';
-import { STORAGE_KEY } from '../lib/progress';
+import App from '@/App';
+import { STORAGE_KEY } from '@/lib/progress';
 
 // Không gọi mạng thật: thay Supabase bằng bản giả luôn ở trạng thái chưa đăng nhập.
-vi.mock('../lib/supabase', () => ({
+vi.mock('@/lib/supabase', () => ({
   TABLE: 'roadmap_progress',
   supabase: {
     auth: {

@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { SYNC_TEXT, type SyncStatus } from '../lib/syncStatus';
+import { SYNC_TEXT, type SyncStatus } from '@/lib/syncStatus';
 
 interface HeaderProps {
   status: SyncStatus;

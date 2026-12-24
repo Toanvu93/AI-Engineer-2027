@@ -1,12 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { ROADMAP } from '../../data/roadmap';
-import {
-  phaseForWeek,
-  phaseIdOfWeek,
-  TOTAL_WEEKS,
-  weekCount,
-  weeksOfPhase,
-} from '../../lib/roadmap';
+import { ROADMAP } from '@/data/roadmap';
+import { phaseForWeek, phaseIdOfWeek, TOTAL_WEEKS, weekCount, weeksOfPhase } from '@/lib/roadmap';
 
 describe('roadmap helpers', () => {
   it('TOTAL_WEEKS khớp số tuần trong dữ liệu', () => {

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import type { Step, StepCmd } from '../types';
+import type { Step, StepCmd } from '@/types';
 import { RichText } from './RichText';
 
 function CmdBlock({ cmd }: { cmd: StepCmd }) {

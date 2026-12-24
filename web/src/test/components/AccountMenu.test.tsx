@@ -1,7 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
-import type { AccountUser } from '../../lib/account';
-import { AccountMenu } from '../../components/AccountMenu';
+import type { AccountUser } from '@/lib/account';
+import { AccountMenu } from '@/components/AccountMenu';
 
 const user: AccountUser = { id: 'u1', email: 'an@example.com', name: '' };
 

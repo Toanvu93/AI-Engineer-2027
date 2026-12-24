@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { decodeDone, encodeDone } from '../../lib/syncCodec';
+import { decodeDone, encodeDone } from '@/lib/syncCodec';
 
 describe('syncCodec', () => {
   it('giải mã tick và video', () => {

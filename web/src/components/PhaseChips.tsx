@@ -1,5 +1,5 @@
-import { ROADMAP } from '../data/roadmap';
-import type { PhaseId } from '../types';
+import { ROADMAP } from '@/data/roadmap';
+import type { PhaseId } from '@/types';
 import { ChipGroup, type ChipOption } from './ui/ChipGroup';
 
 interface PhaseChipsProps {

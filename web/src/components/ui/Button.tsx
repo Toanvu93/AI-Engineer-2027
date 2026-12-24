@@ -1,5 +1,5 @@
 import type { ButtonHTMLAttributes } from 'react';
-import { buttonClass, type ButtonSize, type ButtonVariant } from '../../lib/ui';
+import { buttonClass, type ButtonSize, type ButtonVariant } from '@/lib/ui';
 
 interface ButtonProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'className'> {
   variant?: ButtonVariant;

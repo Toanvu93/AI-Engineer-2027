@@ -22,7 +22,10 @@
     "noUnusedLocals": true,
     "noUnusedParameters": true,
     "erasableSyntaxOnly": true,
-    "noFallthroughCasesInSwitch": true
+    "noFallthroughCasesInSwitch": true,
+
+    /* Alias: import "@/lib/progress" thay cho "../../lib/progress" */
+    "paths": { "@/*": ["./src/*"] }
   },
   "include": ["src"]
 }

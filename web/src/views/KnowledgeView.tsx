@@ -1,10 +1,10 @@
-import { CheckRow } from '../components/CheckRow';
-import { PhaseChips } from '../components/PhaseChips';
-import { KNOW } from '../data/know';
-import { ROADMAP } from '../data/roadmap';
-import { isDone, type Progress } from '../lib/progress';
-import { phaseStyle } from '../lib/ui';
-import type { PhaseId } from '../types';
+import { CheckRow } from '@/components/CheckRow';
+import { PhaseChips } from '@/components/PhaseChips';
+import { KNOW } from '@/data/know';
+import { ROADMAP } from '@/data/roadmap';
+import { isDone, type Progress } from '@/lib/progress';
+import { phaseStyle } from '@/lib/ui';
+import type { PhaseId } from '@/types';
 
 interface KnowledgeViewProps {
   progress: Progress;

@@ -1,9 +1,9 @@
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import { useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
-import { WeekDetailPanel } from '../../components/WeekDetailPanel';
-import { freshProgress, type Progress } from '../../lib/progress';
-import { RoadmapView } from '../../views/RoadmapView';
+import { WeekDetailPanel } from '@/components/WeekDetailPanel';
+import { freshProgress, type Progress } from '@/lib/progress';
+import { RoadmapView } from '@/views/RoadmapView';
 
 const withDone = (ids: string[]): Progress => ({
   ...freshProgress('2027-01-04'),

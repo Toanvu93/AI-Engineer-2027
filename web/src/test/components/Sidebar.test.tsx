@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
-import { Sidebar } from '../../components/Sidebar';
+import { Sidebar } from '@/components/Sidebar';
 
 const base = { tab: 'roadmap', onTab: vi.fn(), collapsed: false, onToggle: vi.fn(), account: null };
 

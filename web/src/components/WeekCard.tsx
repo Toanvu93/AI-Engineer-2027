@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
-import { weekId } from '../lib/progress';
-import { phaseStyle } from '../lib/ui';
-import type { PhaseId, Week } from '../types';
+import { weekId } from '@/lib/progress';
+import { phaseStyle } from '@/lib/ui';
+import type { PhaseId, Week } from '@/types';
 import { Checkbox } from './ui/Checkbox';
 import { ChevronDownIcon } from './ui/icons';
 

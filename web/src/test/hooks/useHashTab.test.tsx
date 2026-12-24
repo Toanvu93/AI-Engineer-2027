@@ -1,6 +1,6 @@
 import { act, renderHook } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import { useHashTab } from '../../hooks/useHashTab';
+import { useHashTab } from '@/hooks/useHashTab';
 
 describe('useHashTab', () => {
   it('đọc tab từ hash', () => {

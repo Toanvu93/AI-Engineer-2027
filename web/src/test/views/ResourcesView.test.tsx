@@ -1,7 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
-import { RESOURCES } from '../../data/resources';
-import { ResourcesView } from '../../views/ResourcesView';
+import { RESOURCES } from '@/data/resources';
+import { ResourcesView } from '@/views/ResourcesView';
 
 describe('ResourcesView', () => {
   it('hiện toàn bộ tài nguyên khi chưa lọc', () => {

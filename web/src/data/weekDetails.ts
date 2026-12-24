@@ -1,5 +1,5 @@
 // Chuyển từ data.js / weeks-p*.js. Chỉ đổi định dạng, không sửa nội dung.
-import type { WeekDetail } from '../types';
+import type { WeekDetail } from '@/types';
 
 export const WEEK_DETAILS: Readonly<Record<number, WeekDetail>> = {
   '1': {

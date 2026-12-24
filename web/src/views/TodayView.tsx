@@ -1,12 +1,12 @@
-import { CompletedHero, NextWeekHero } from '../components/today/NextWeekHero';
-import { PhaseProgress } from '../components/today/PhaseProgress';
-import { ScheduleSettings } from '../components/today/ScheduleSettings';
-import { StatsRow } from '../components/today/StatsRow';
-import { WeekMapCard } from '../components/today/WeekMapCard';
-import { ROADMAP } from '../data/roadmap';
-import { countKnow } from '../lib/know';
-import { nextWeek, scheduleInfo, weekId, type Progress } from '../lib/progress';
-import { phaseForWeek, TOTAL_WEEKS } from '../lib/roadmap';
+import { CompletedHero, NextWeekHero } from '@/components/today/NextWeekHero';
+import { PhaseProgress } from '@/components/today/PhaseProgress';
+import { ScheduleSettings } from '@/components/today/ScheduleSettings';
+import { StatsRow } from '@/components/today/StatsRow';
+import { WeekMapCard } from '@/components/today/WeekMapCard';
+import { ROADMAP } from '@/data/roadmap';
+import { countKnow } from '@/lib/know';
+import { nextWeek, scheduleInfo, weekId, type Progress } from '@/lib/progress';
+import { phaseForWeek, TOTAL_WEEKS } from '@/lib/roadmap';
 
 interface TodayViewProps {
   progress: Progress;

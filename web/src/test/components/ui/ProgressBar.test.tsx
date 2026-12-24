@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import { ProgressBar } from '../../../components/ui/ProgressBar';
+import { ProgressBar } from '@/components/ui/ProgressBar';
 
 describe('ProgressBar', () => {
   it('công bố giá trị cho trình đọc màn hình và đặt chiều rộng theo phần trăm', () => {

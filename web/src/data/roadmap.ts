@@ -1,5 +1,5 @@
 // Chuyển từ data.js / weeks-p*.js. Chỉ đổi định dạng, không sửa nội dung.
-import type { Roadmap } from '../types';
+import type { Roadmap } from '@/types';
 
 export const ROADMAP: Roadmap = {
   start: '2027-01-04',

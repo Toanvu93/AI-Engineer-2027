@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import type { Tab } from '../hooks/useHashTab';
+import type { Tab } from '@/hooks/useHashTab';
 
 interface SidebarProps {
   tab: Tab;

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { KNOW } from '../../data/know';
-import { resolveKnowRefs } from '../../lib/know';
-import { weekId } from '../../lib/progress';
+import { KNOW } from '@/data/know';
+import { resolveKnowRefs } from '@/lib/know';
+import { weekId } from '@/lib/progress';
 
 describe('resolveKnowRefs', () => {
   it('đổi mã k<giai đoạn>-<chỉ số> thành đúng chủ đề', () => {

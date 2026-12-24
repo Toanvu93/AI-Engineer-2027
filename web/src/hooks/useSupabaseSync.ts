@@ -1,11 +1,11 @@
 import type { Session } from '@supabase/supabase-js';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import type { AccountUser } from '../lib/account';
-import { mergeRemote, toRemoteRow } from '../lib/mergeRemote';
-import type { Progress } from '../lib/progress';
-import { supabase, TABLE } from '../lib/supabase';
-import { encodeDone } from '../lib/syncCodec';
-import type { SyncStatus } from '../lib/syncStatus';
+import type { AccountUser } from '@/lib/account';
+import { mergeRemote, toRemoteRow } from '@/lib/mergeRemote';
+import type { Progress } from '@/lib/progress';
+import { supabase, TABLE } from '@/lib/supabase';
+import { encodeDone } from '@/lib/syncCodec';
+import type { SyncStatus } from '@/lib/syncStatus';
 
 type Syncing = 'saving' | 'cloud' | 'error';
 

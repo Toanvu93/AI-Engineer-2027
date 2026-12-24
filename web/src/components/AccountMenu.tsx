@@ -1,6 +1,6 @@
 import { useCallback, useRef, useState } from 'react';
-import { useDismiss } from '../hooks/useDismiss';
-import { displayName, type AccountUser } from '../lib/account';
+import { useDismiss } from '@/hooks/useDismiss';
+import { displayName, type AccountUser } from '@/lib/account';
 import { Button } from './ui/Button';
 import { ChevronDownIcon, UserIcon } from './ui/icons';
 

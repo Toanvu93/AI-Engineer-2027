@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
-import { phaseStyle } from '../lib/ui';
-import type { PhaseId } from '../types';
+import { phaseStyle } from '@/lib/ui';
+import type { PhaseId } from '@/types';
 import { Checkbox } from './ui/Checkbox';
 
 interface CheckRowProps {

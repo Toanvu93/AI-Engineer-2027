@@ -1,5 +1,5 @@
-import { KNOW } from '../data/know';
-import type { KnowTopic, PhaseId } from '../types';
+import { KNOW } from '@/data/know';
+import type { KnowTopic, PhaseId } from '@/types';
 import { isDone, type Progress } from './progress';
 
 export interface KnowCounts {

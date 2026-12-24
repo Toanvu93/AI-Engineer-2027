@@ -1,5 +1,5 @@
-import { ROADMAP } from '../data/roadmap';
-import type { Phase, PhaseId, Week } from '../types';
+import { ROADMAP } from '@/data/roadmap';
+import type { Phase, PhaseId, Week } from '@/types';
 
 /** Tổng số tuần của lộ trình. */
 export const TOTAL_WEEKS = ROADMAP.weeks.length;

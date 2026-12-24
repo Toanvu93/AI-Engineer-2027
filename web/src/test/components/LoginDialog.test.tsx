@@ -1,6 +1,6 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
-import { LoginDialog } from '../../components/LoginDialog';
+import { LoginDialog } from '@/components/LoginDialog';
 
 const base = { open: true, onClose: vi.fn(), user: null, onGithub: vi.fn(), onSignOut: vi.fn() };
 

@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { KNOW } from '../../data/know';
-import { ROADMAP } from '../../data/roadmap';
-import { VIDEO_CHAPTERS } from '../../data/videoChapters';
-import { WEEK_DETAILS } from '../../data/weekDetails';
+import { KNOW } from '@/data/know';
+import { ROADMAP } from '@/data/roadmap';
+import { VIDEO_CHAPTERS } from '@/data/videoChapters';
+import { WEEK_DETAILS } from '@/data/weekDetails';
 
 const SPEC = /^[vl]:[A-Za-z0-9_-]+$/;
 const REF = /^k([1-5])-(\d+)$/;

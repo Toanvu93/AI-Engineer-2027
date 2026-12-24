@@ -1,11 +1,11 @@
-import { WEEK_DETAILS } from '../../data/weekDetails';
-import { TOTAL_WEEKS } from '../../lib/roadmap';
-import type { ScheduleInfo } from '../../lib/progress';
-import { phaseStyle } from '../../lib/ui';
-import type { Phase, Week } from '../../types';
-import { Ring } from '../Ring';
-import { StepList } from '../StepList';
-import { Button } from '../ui/Button';
+import { WEEK_DETAILS } from '@/data/weekDetails';
+import { TOTAL_WEEKS } from '@/lib/roadmap';
+import type { ScheduleInfo } from '@/lib/progress';
+import { phaseStyle } from '@/lib/ui';
+import type { Phase, Week } from '@/types';
+import { Ring } from '@/components/Ring';
+import { StepList } from '@/components/StepList';
+import { Button } from '@/components/ui/Button';
 import { ScheduleStatus } from './ScheduleStatus';
 
 const PREVIEW_STEPS = 4;

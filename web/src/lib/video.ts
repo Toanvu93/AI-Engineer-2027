@@ -1,5 +1,5 @@
-import { RESOURCES } from '../data/resources';
-import type { PhaseId } from '../types';
+import { RESOURCES } from '@/data/resources';
+import type { PhaseId } from '@/types';
 import { parseYT } from './youtube';
 
 /** Video gợi ý của một giai đoạn: tài nguyên `video` đầu tiên là link YouTube hợp lệ. */

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useReducer } from 'react';
-import { freshProgress, loadProgress, STORAGE_KEY, type Progress } from '../lib/progress';
+import { freshProgress, loadProgress, STORAGE_KEY, type Progress } from '@/lib/progress';
 
 type Action =
   | { type: 'done'; id: string; value: boolean; ts: number }

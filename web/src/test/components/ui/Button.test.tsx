@@ -1,7 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
-import { Button } from '../../../components/ui/Button';
-import { buttonClass } from '../../../lib/ui';
+import { Button } from '@/components/ui/Button';
+import { buttonClass } from '@/lib/ui';
 
 describe('buttonClass', () => {
   it('ghép đúng class theo kiểu và kích cỡ', () => {

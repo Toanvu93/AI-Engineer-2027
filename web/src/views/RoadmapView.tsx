@@ -1,15 +1,15 @@
-import { PhaseChips } from '../components/PhaseChips';
-import { Rail } from '../components/Rail';
-import { CheckRow } from '../components/CheckRow';
-import { WeekCard } from '../components/WeekCard';
-import { WeekDetailPanel } from '../components/WeekDetailPanel';
-import { ROADMAP } from '../data/roadmap';
-import { WEEK_DETAILS } from '../data/weekDetails';
-import { countWeeks, isDone, weekId, type Progress } from '../lib/progress';
-import { weekCount, weeksOfPhase } from '../lib/roadmap';
-import { toggleInSet } from '../lib/sets';
-import { phaseStyle } from '../lib/ui';
-import type { PhaseId } from '../types';
+import { PhaseChips } from '@/components/PhaseChips';
+import { Rail } from '@/components/Rail';
+import { CheckRow } from '@/components/CheckRow';
+import { WeekCard } from '@/components/WeekCard';
+import { WeekDetailPanel } from '@/components/WeekDetailPanel';
+import { ROADMAP } from '@/data/roadmap';
+import { WEEK_DETAILS } from '@/data/weekDetails';
+import { countWeeks, isDone, weekId, type Progress } from '@/lib/progress';
+import { weekCount, weeksOfPhase } from '@/lib/roadmap';
+import { toggleInSet } from '@/lib/sets';
+import { phaseStyle } from '@/lib/ui';
+import type { PhaseId } from '@/types';
 
 interface RoadmapViewProps {
   progress: Progress;

@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
-import { ChipGroup } from '../../../components/ui/ChipGroup';
+import { ChipGroup } from '@/components/ui/ChipGroup';
 
 const OPTIONS = [
   { value: 0, label: 'Tất cả' },

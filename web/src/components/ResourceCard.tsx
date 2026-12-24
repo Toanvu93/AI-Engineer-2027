@@ -1,6 +1,6 @@
-import { buttonClass } from '../lib/ui';
-import { parseYT } from '../lib/youtube';
-import type { Resource, ResourceKind } from '../types';
+import { buttonClass } from '@/lib/ui';
+import { parseYT } from '@/lib/youtube';
+import type { Resource, ResourceKind } from '@/types';
 import { Button } from './ui/Button';
 
 const KIND_LABEL: Record<ResourceKind, string> = {

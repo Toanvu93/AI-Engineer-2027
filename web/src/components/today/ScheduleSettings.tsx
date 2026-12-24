@@ -1,5 +1,5 @@
-import { parseDate } from '../../lib/progress';
-import { ConfirmButton } from '../ui/ConfirmButton';
+import { parseDate } from '@/lib/progress';
+import { ConfirmButton } from '@/components/ui/ConfirmButton';
 
 interface ScheduleSettingsProps {
   start: string;

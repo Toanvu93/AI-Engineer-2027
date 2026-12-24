@@ -6,7 +6,7 @@ import {
   nextWeek,
   scheduleInfo,
   type Progress,
-} from '../../lib/progress';
+} from '@/lib/progress';
 
 const START = '2027-01-04';
 const make = (ids: string[]): Progress => ({

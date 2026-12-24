@@ -1,8 +1,8 @@
 import { useState } from 'react';
-import { VIDEO_CHAPTERS } from '../data/videoChapters';
-import { defaultVideo } from '../lib/video';
-import { embedUrl, fmtTime, parseYT } from '../lib/youtube';
-import type { PhaseId } from '../types';
+import { VIDEO_CHAPTERS } from '@/data/videoChapters';
+import { defaultVideo } from '@/lib/video';
+import { embedUrl, fmtTime, parseYT } from '@/lib/youtube';
+import type { PhaseId } from '@/types';
 import { Button } from './ui/Button';
 import { PlayIcon } from './ui/icons';
 

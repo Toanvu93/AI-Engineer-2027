@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { embedUrl, fmtTime, parseYT } from '../../lib/youtube';
+import { embedUrl, fmtTime, parseYT } from '@/lib/youtube';
 
 describe('parseYT', () => {
   it('nhận link watch và link rút gọn', () => {

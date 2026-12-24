@@ -1,7 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
-import type { Step } from '../../types';
-import { StepList } from '../../components/StepList';
+import type { Step } from '@/types';
+import { StepList } from '@/components/StepList';
 
 const steps: Step[] = [
   'Bước ngắn với `code` nội tuyến.',

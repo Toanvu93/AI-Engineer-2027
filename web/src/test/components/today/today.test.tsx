@@ -1,10 +1,10 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
-import { ScheduleSettings } from '../../../components/today/ScheduleSettings';
-import { ScheduleStatus } from '../../../components/today/ScheduleStatus';
-import { StatsRow } from '../../../components/today/StatsRow';
-import { CompletedHero } from '../../../components/today/NextWeekHero';
-import type { ScheduleInfo } from '../../../lib/progress';
+import { ScheduleSettings } from '@/components/today/ScheduleSettings';
+import { ScheduleStatus } from '@/components/today/ScheduleStatus';
+import { StatsRow } from '@/components/today/StatsRow';
+import { CompletedHero } from '@/components/today/NextWeekHero';
+import type { ScheduleInfo } from '@/lib/progress';
 
 describe('ScheduleStatus', () => {
   const on = (diff: number): ScheduleInfo => ({ kind: 'on', cur: 5, diff });

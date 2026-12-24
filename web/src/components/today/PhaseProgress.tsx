@@ -1,7 +1,7 @@
-import { ROADMAP } from '../../data/roadmap';
-import { countWeeks, type Progress } from '../../lib/progress';
-import { phaseStyle } from '../../lib/ui';
-import { ProgressBar } from '../ui/ProgressBar';
+import { ROADMAP } from '@/data/roadmap';
+import { countWeeks, type Progress } from '@/lib/progress';
+import { phaseStyle } from '@/lib/ui';
+import { ProgressBar } from '@/components/ui/ProgressBar';
 
 /** Tiến độ từng giai đoạn dưới dạng thanh ngang. */
 export function PhaseProgress({ progress }: { progress: Progress }) {

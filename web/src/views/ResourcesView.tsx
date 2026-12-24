@@ -1,9 +1,9 @@
 import { useState } from 'react';
-import { ResourceCard } from '../components/ResourceCard';
-import { ChipGroup, type ChipOption } from '../components/ui/ChipGroup';
-import { RESOURCES } from '../data/resources';
-import { ROADMAP } from '../data/roadmap';
-import type { PhaseId, ResourceKind } from '../types';
+import { ResourceCard } from '@/components/ResourceCard';
+import { ChipGroup, type ChipOption } from '@/components/ui/ChipGroup';
+import { RESOURCES } from '@/data/resources';
+import { ROADMAP } from '@/data/roadmap';
+import type { PhaseId, ResourceKind } from '@/types';
 
 const KIND_OPTIONS: ChipOption<ResourceKind | 'all'>[] = [
   { value: 'all', label: 'Tất cả' },

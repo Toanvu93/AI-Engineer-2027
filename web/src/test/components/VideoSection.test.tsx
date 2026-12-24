@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
-import { VideoSection } from '../../components/VideoSection';
+import { VideoSection } from '@/components/VideoSection';
 
 const props = { week: 2, phase: 1 as const, customSpec: undefined, open: true };
 

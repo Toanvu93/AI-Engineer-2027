@@ -1,5 +1,5 @@
 // Chuyển từ data.js / weeks-p*.js. Chỉ đổi định dạng, không sửa nội dung.
-import type { Know } from '../types';
+import type { Know } from '@/types';
 
 export const KNOW: Know = {
   '1': {

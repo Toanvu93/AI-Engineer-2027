@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { mergeRemote, toRemoteRow } from '../../lib/mergeRemote';
-import { freshProgress, type Progress } from '../../lib/progress';
+import { mergeRemote, toRemoteRow } from '@/lib/mergeRemote';
+import { freshProgress, type Progress } from '@/lib/progress';
 
 const local = (ts: number, ids: string[] = []): Progress => ({
   ...freshProgress('2027-01-04'),

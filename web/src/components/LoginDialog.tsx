@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { displayName, type AccountUser } from '../lib/account';
+import { displayName, type AccountUser } from '@/lib/account';
 import { Button } from './ui/Button';
 import { ModalDialog } from './ui/ModalDialog';
 

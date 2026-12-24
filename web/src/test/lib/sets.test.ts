@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { toggleInSet } from '../../lib/sets';
+import { toggleInSet } from '@/lib/sets';
 
 describe('toggleInSet', () => {
   it('thêm phần tử chưa có và bỏ phần tử đã có', () => {

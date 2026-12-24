@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
-import { Checkbox } from '../../../components/ui/Checkbox';
+import { Checkbox } from '@/components/ui/Checkbox';
 
 describe('Checkbox', () => {
   it('hiện trạng thái và có nhãn cho trình đọc màn hình', () => {

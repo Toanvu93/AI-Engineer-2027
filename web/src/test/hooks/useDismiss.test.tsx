@@ -1,7 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { useRef } from 'react';
 import { describe, expect, it, vi } from 'vitest';
-import { useDismiss } from '../../hooks/useDismiss';
+import { useDismiss } from '@/hooks/useDismiss';
 
 function Harness({ open, onDismiss }: { open: boolean; onDismiss: () => void }) {
   const ref = useRef<HTMLDivElement>(null);

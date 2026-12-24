@@ -1,7 +1,7 @@
 import { act, renderHook } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import { STORAGE_KEY } from '../../lib/progress';
-import { useProgress } from '../../hooks/useProgress';
+import { STORAGE_KEY } from '@/lib/progress';
+import { useProgress } from '@/hooks/useProgress';
 
 const START = '2027-01-04';
 

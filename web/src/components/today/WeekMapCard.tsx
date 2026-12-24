@@ -1,7 +1,7 @@
-import { ROADMAP } from '../../data/roadmap';
-import type { Progress } from '../../lib/progress';
-import { phaseStyle } from '../../lib/ui';
-import { WeekStrip } from '../WeekStrip';
+import { ROADMAP } from '@/data/roadmap';
+import type { Progress } from '@/lib/progress';
+import { phaseStyle } from '@/lib/ui';
+import { WeekStrip } from '@/components/WeekStrip';
 
 interface WeekMapCardProps {
   progress: Progress;

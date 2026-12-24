@@ -1,6 +1,6 @@
 import { fireEvent, render } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
-import { ModalDialog } from '../../../components/ui/ModalDialog';
+import { ModalDialog } from '@/components/ui/ModalDialog';
 
 function dialogOf(container: HTMLElement): HTMLDialogElement {
   const d = container.querySelector('dialog');

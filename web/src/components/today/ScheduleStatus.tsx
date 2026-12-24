@@ -1,4 +1,4 @@
-import type { ScheduleInfo } from '../../lib/progress';
+import type { ScheduleInfo } from '@/lib/progress';
 
 /** Câu mô tả tiến độ so với lịch: chưa đến ngày bắt đầu, chậm, trước hoặc đúng lịch. */
 export function ScheduleStatus({ info }: { info: ScheduleInfo }) {

@@ -1,7 +1,7 @@
-import { ROADMAP } from '../data/roadmap';
-import { isDone, weekId, type Progress } from '../lib/progress';
-import { phaseIdOfWeek } from '../lib/roadmap';
-import { phaseStyle } from '../lib/ui';
+import { ROADMAP } from '@/data/roadmap';
+import { isDone, weekId, type Progress } from '@/lib/progress';
+import { phaseIdOfWeek } from '@/lib/roadmap';
+import { phaseStyle } from '@/lib/ui';
 
 interface WeekStripProps {
   progress: Progress;
